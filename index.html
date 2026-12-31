@@ -61,6 +61,8 @@ input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-se
 #sets h2{font-size:30px;color:var(--deep)}
 select{font:inherit;min-height:44px;border-radius:12px;border:2px solid #d8bb72;background:#fff;color:inherit;padding:0 10px;width:100%}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
+.chk{display:flex;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;accent-color:var(--hot)}
+#fps{position:absolute;left:12px;bottom:12px;font-size:13px;padding:3px 9px}
 .small{font-size:14px}.two{grid-template-columns:auto auto}.two button{padding:0 8px;font-size:15px}#tot:empty{display:none}#tot{font-size:14px;font-weight:800}
 #nums{position:fixed;inset:0;overflow:hidden}
 #nums b{position:absolute;left:0;top:0;font:400 22px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px #1c2b33;paint-order:stroke fill}
@@ -88,7 +90,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <div id="toast" class="box big" role="status"></div>
   <button id="start" class="main">Start het potje</button>
   <div id="self" class="box"><button id="take" hidden></button><div class="bar"><i id="sh"></i></div><div class="bar"><i id="hp"></i></div><div id="gun"><span id="gn"></span><span id="am"></span></div></div>
-  <div id="scope" hidden></div><div id="nums"></div><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
+  <div id="scope" hidden></div><div id="nums"></div><div id="fps" class="box" hidden></div><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
   <div id="pads" hidden><button id="rel">Laad</button><button id="zoom">Zoom</button><button id="jump">Spring</button><button id="fire">Schiet</button></div>
   <div id="end" hidden><div><h2 id="win"></h2><ol id="rank"></ol><p id="next"></p></div></div>
 </div>
@@ -109,6 +111,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <label>Geluid<input id="sv" type="range" min="0" max="1" step=".05"></label>
   <label>Sterkte van de bots<select id="sb"><option value="0">Makkelijk</option><option value="1">Normaal</option><option value="2">Moeilijk</option></select></label>
   <label>Beeldkwaliteit<select id="sq"><option value="auto">Automatisch</option><option value="hoog">Hoog</option><option value="laag">Laag, voor tragere toestellen</option></select></label>
+  <label class="chk"><input id="sf" type="checkbox">Toon beelden per seconde</label>
   <p id="qn" class="small" hidden>De beeldkwaliteit verandert als je de pagina opnieuw laadt.</p>
   <button id="done" class="main">Klaar</button></div></div>
 <script src="lib/three.min.js"></script>
