@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <title>Rushtown</title>
-<meta name="claude:search" content="Rushtown is a realtime multiplayer battle royale in Dutch: a 3D third-person shooter with cartoon characters in a sunny walled desert town by the sea. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
+<meta name="claude:search" content="Rushtown is a realtime multiplayer shooter in Dutch with a five versus five team mode (capture two squares, respawn, grenades, knife) and a battle royale mode: a 3D third-person shooter with cartoon characters in a sunny walled desert town by the sea. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Gratis 3D battle royale in je browser. Stuur je vrienden een link en speel samen.">
-<meta property="og:title" content="Rushtown"><meta property="og:description" content="Speel mee! Wie blijft als laatste over?">
+<meta name="description" content="Gratis 3D shooter in je browser. Teamgevecht of laatste over: stuur je vrienden een link en speel samen.">
+<meta property="og:title" content="Rushtown"><meta property="og:description" content="Speel mee! Verover de pleinen met je team, of blijf als laatste over.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23128a9c%22/%3E%3Ccircle cx=%2216%22 cy=%2217%22 r=%229%22 fill=%22%23ecd29a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%237dab45%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -54,6 +54,15 @@ summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:
 #comp{position:absolute;left:0;right:0;margin:auto;top:calc(10px + var(--T));width:320px;height:26px}
 #toast{position:absolute;top:18%;left:0;right:0;margin:auto;width:fit-content;max-width:min(520px,60%);text-align:center;font-size:20px}#toast:empty{display:none}
 #start{position:absolute;left:0;right:0;margin:auto;bottom:calc(120px + var(--B));width:fit-content}
+/* teamgevecht */
+#stat.tm span:nth-child(1),#stat.tm span:nth-child(3){display:none}
+#tb{position:absolute;left:0;right:0;margin:auto;top:calc(42px + var(--T));width:fit-content;display:grid;grid-template-columns:78px auto 78px;gap:8px;align-items:center;font:400 25px/1 "Lilita One",sans-serif;text-align:center;text-shadow:0 1px 2px #000b}
+#tb .sc{position:relative;background:var(--glass);border-radius:9px;padding:6px 0 9px;overflow:hidden}#tb .sc i{position:absolute;left:0;bottom:0;height:5px;background:var(--c)}#tb .sc+div+.sc i{left:auto;right:0}#tb .us{--c:#3d9bff;color:#a9d5ff}#tb .em{--c:#ff4a35;color:#ffb3a8}
+#tb .mid{display:flex;gap:6px;align-items:center}#tb #tt{font-size:16px;min-width:38px}
+.zp{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:radial-gradient(circle,#10303f 0 56%,transparent 58%),conic-gradient(var(--f,#fff) var(--p,0%),#ffffff40 0);color:var(--c,#fff)}.zp.in{transform:scale(1.25);box-shadow:0 0 0 2px #fff}
+#zones{position:absolute;inset:0}.zm{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:400 17px/1 "Lilita One",sans-serif;background:#10303fb8;color:var(--c,#fff);border:2px solid var(--c,#fff);opacity:.8}
+#back{position:absolute;left:0;right:0;top:30%;margin:auto;width:fit-content;font-size:34px;text-shadow:0 2px 6px #000c}
+#ngc{position:absolute;right:calc(18px + var(--R));bottom:calc(18px + var(--B));display:flex;gap:6px;align-items:center;font:400 21px/1 "Lilita One",sans-serif}
 /* leven en wapens */
 #self{position:absolute;left:0;right:0;margin:auto;bottom:calc(14px + var(--B));width:min(330px,calc(100% - 32px));display:grid;gap:5px}
 .hb{display:grid;grid-template-columns:1fr 34px;gap:7px;align-items:center;font:400 17px/1 "Lilita One",sans-serif;text-shadow:0 1px 2px #000b}
@@ -92,11 +101,15 @@ summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:
 #pads .ic{width:56%;height:56%}#pads .dn{transform:scale(.9);background:#ffffff59}#pads .on{background:var(--sun);color:#10242d;border-color:#fff}
 #fire{--s:84px;--x:80px;--y:58px}#pads #fire,#pads #fire2{background:#e2412fb8;border-color:#fff}#pads #fire.dn,#pads #fire2.dn{background:#ff6a4f}
 #jump{--s:60px;--x:12px;--y:74px}#duck{--s:52px;--x:22px;--y:14px}#zoom{--s:60px;--x:26px;--y:148px}#rel{--s:50px;--x:176px;--y:26px}
+#nade{--s:52px;--x:100px;--y:152px}#knife{--s:58px;--x:176px;--y:88px}#pads #knife{background:#ffce3de0;color:#10242d;border-color:#fff}#pads #nade b{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--sun);color:#10242d;font:400 14px/20px "Lilita One",sans-serif}#pads .no{opacity:.4}
 #pads #fire2{--s:56px;right:auto;left:calc(18px + var(--L));bottom:calc(196px + var(--B))}
-#end{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0b2a3a66}
-#end div{background:var(--sand);color:var(--ink);border-radius:26px;padding:22px 28px;width:min(340px,100%);box-shadow:0 10px 0 var(--deep);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
-#end h2{font-size:32px;color:var(--deep)}#end.gold h2{font-size:44px;color:#d98a00}
-#end ol{margin:12px 0;padding-left:26px;font-size:17px}
+#end{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#0b2a3a8c;pointer-events:auto;overflow:auto}
+#end>div{background:var(--sand);color:var(--ink);border-radius:22px;padding:18px 24px;width:min(460px,100%);box-shadow:0 8px 0 var(--deep);animation:pop .45s cubic-bezier(.2,1.6,.4,1);display:grid;gap:10px}
+#end .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}#end h2{font-size:34px;color:var(--deep)}#end.gold h2{color:#c47a00}#score{font:400 28px/1 "Lilita One",sans-serif;white-space:nowrap}#score b{font-weight:400;color:#1f6fd0}#score b+b{color:#c8321f}
+#rank.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rank ol{margin:0;padding:0;list-style:none;font-size:15px}#rank li{display:grid;grid-template-columns:1fr 24px 28px;gap:4px;padding:3px 8px;border-radius:6px}#rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rank li b{text-align:right}#rank li b+b{opacity:.55}#rank li.me{background:#ffce3d}#rank .t0{border-top:4px solid #3d9bff}#rank .t1{border-top:4px solid #ff4a35}
+#facts{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:14px}#facts div{display:grid}#facts b{font-size:16px}
+#end .go{display:flex;gap:12px;align-items:center}#again{flex:none}#again:disabled{opacity:.6}#next{font-size:14px}
+#mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ecd08a;border-radius:14px;padding:4px}#mode button{background:none;min-height:40px;padding:0 6px}#mode [aria-pressed=true]{background:#fff;box-shadow:0 2px 0 #c9a552}
 #sets{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;overflow:auto;background:#0c3f5299}
 #sets>div{background:var(--sand);border-radius:26px;padding:22px 24px;width:min(400px,100%);display:grid;gap:12px;color:var(--ink)}
 #sets h2{font-size:30px;color:var(--deep)}
@@ -107,7 +120,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 @media(max-width:600px){
  #map{width:96px;height:96px}#stat{left:calc(118px + var(--L));gap:10px;padding:5px 10px}#stat b{font-size:17px}#dir{left:calc(118px + var(--L));top:calc(50px + var(--T));font-size:14px}
  #tools{flex-direction:column}#feed{top:calc(168px + var(--T));font-size:13px}#toast{top:27%;max-width:calc(100% - 90px);font-size:18px}
- #fire{--y:176px;--x:70px}#jump{--y:196px;--x:8px}#duck{--y:134px;--x:14px}#zoom{--y:266px;--x:18px}#rel{--y:140px;--x:160px}#pads #fire2{bottom:calc(324px + var(--B))}
+ #fire{--y:176px;--x:70px}#jump{--y:196px;--x:8px}#duck{--y:134px;--x:14px}#zoom{--y:266px;--x:18px}#rel{--y:140px;--x:160px}#nade{--y:268px;--x:86px}#knife{--y:204px;--x:166px}
+ #tb{left:calc(112px + var(--L));right:56px;top:calc(10px + var(--T));grid-template-columns:46px auto 46px;gap:5px;font-size:20px}#tb .mid{gap:3px;flex-wrap:wrap;justify-content:center}#tb #tt{order:3;width:100%;font-size:14px}.zp{width:28px;height:28px;font-size:15px}#stat.tm{display:none}#facts{font-size:13px}#end>div{padding:16px}
+ #pads #fire2{bottom:calc(324px + var(--B))}
  #stick{bottom:calc(166px + var(--B));left:calc(88px + var(--L))}#start{bottom:calc(340px + var(--B))}#take{left:auto;right:14px;top:50%}
  #card{margin:auto auto 0;padding:16px 20px;gap:10px;border-radius:22px;box-shadow:0 6px 0 var(--deep)}#card h1{font-size:36px}
 }
@@ -116,8 +131,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
  #tools{top:calc(8px + var(--T))}#tools button{width:40px;min-height:40px}#feed{top:calc(54px + var(--T));font-size:13px}#comp{display:none}
  #self{width:236px;bottom:calc(8px + var(--B));gap:3px}#slots button{height:38px}#slots .gi{width:50px;height:21px}#slots b{font-size:18px}.hb{font-size:14px;grid-template-columns:1fr 28px}.bar{height:7px}.hb:nth-child(2) .bar{height:10px}
  #toast{top:17%;font-size:17px;padding:5px 12px;max-width:44%}#start{bottom:calc(110px + var(--B))}#kill{top:60%;font-size:18px}#take{min-height:46px;top:52%}
- #end div{padding:12px 24px}#end h2,#end.gold h2{font-size:26px}#end ol{margin:6px 0;font-size:14px}
- #card{width:min(470px,62%);padding:14px 18px;gap:8px;margin-left:0}#card h1{font-size:30px}#card #lead{display:none}#card label{grid-template-columns:auto 1fr;align-items:center;gap:10px}#card #colors button{min-height:32px}#card .main{min-height:46px}
+ #tb{top:calc(8px + var(--T));grid-template-columns:62px auto 62px;font-size:21px}#stat.tm{display:none}#back{font-size:28px}
+ #end{padding:6px}#end>div{padding:10px 18px;width:min(560px,100%);gap:5px}#end h2{font-size:25px}#score{font-size:22px}#rank ol{font-size:13px}#rank li{padding:1px 8px}#facts{grid-template-columns:repeat(4,auto);font-size:11px}#facts b{font-size:13px}#again{min-height:40px;font-size:16px}
+ #mode button{min-height:32px}
+ #menu{padding-top:8px;padding-bottom:12px}#card{width:min(470px,62%);padding:10px 18px;gap:6px;margin-left:0}#card input,#card button{min-height:38px}#card summary{min-height:24px}#card h1{font-size:30px}#card #lead{display:none}#card label{grid-template-columns:auto 1fr;align-items:center;gap:10px}#card #colors button{min-height:32px}#card .main{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -125,28 +142,30 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 <div id="hud" hidden>
   <canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
   <div id="stat" class="box"><span><b id="alive"></b><i data-i="man" role="img" aria-label="over"></i></span><span><b id="kills"></b><i data-i="skull" role="img" aria-label="uitgeschakeld"></i></span><span><b id="zone"></b><i id="zt" role="img"></i></span></div>
+  <div id="tb" hidden><div class="sc us"><span id="t0"></span><i id="b0"></i></div><div class="mid"><span id="z0" class="zp">A</span><span id="tt"></span><span id="z1" class="zp">B</span></div><div class="sc em"><span id="t1"></span><i id="b1"></i></div></div><div id="zones" hidden></div><div id="back" class="big" hidden></div><div id="ngc" class="box" hidden></div>
   <div id="dir" class="box" hidden><svg width="22" height="22" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
-  <div id="tools"><button id="code" aria-label="Vrienden uitnodigen" title="Vrienden uitnodigen"></button><claude-share></claude-share><button id="full" data-i="full" aria-label="Volledig scherm" title="Volledig scherm" hidden></button><button id="gear" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="out" data-i="out" aria-label="Stoppen" title="Stoppen"></button></div>
+  <div id="tools"><button id="code" aria-label="Vrienden uitnodigen" title="Vrienden uitnodigen"></button><claude-share></claude-share><button id="team" data-i="swap" aria-label="Wissel van team" title="Wissel van team" hidden></button><button id="full" data-i="full" aria-label="Volledig scherm" title="Volledig scherm" hidden></button><button id="gear" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="out" data-i="out" aria-label="Stoppen" title="Stoppen"></button></div>
   <ol id="feed"></ol><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas>
   <div id="scope" hidden></div><div id="hurt"></div><div id="nums"></div><div id="foe" hidden><i></i><i></i></div><div id="ring" hidden></div><div id="aim" hidden></div>
   <div id="toast" class="box big" role="status"></div><div id="kill" role="status" hidden></div>
   <button id="start" class="main">Start het potje</button>
   <div id="self"><div class="hb"><div class="bar"><i id="sh"></i></div><b id="sn"></b></div><div class="hb"><div class="bar"><i id="hp"></i></div><b id="hn"></b></div><div id="slots"><button id="s0"></button><button id="s1"></button></div></div>
   <button id="take" hidden></button><div id="fps" class="box" hidden></div>
-  <div id="pads" hidden><button id="fire2" data-i="fire" aria-label="Schieten met links" title="Schieten met links"></button><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
-  <div id="end" hidden><div><h2 id="win"></h2><ol id="rank"></ol><p id="next"></p></div></div>
+  <div id="pads" hidden><button id="fire2" data-i="fire" aria-label="Schieten met links" title="Schieten met links"></button><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="nade" data-i="nade" aria-label="Granaat gooien" title="Granaat gooien"></button><button id="knife" data-i="knife" aria-label="Mes" title="Mes" hidden></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
+  <div id="end" hidden><div><div class="hd"><h2 id="win"></h2><span id="score"></span></div><div id="rank"></div><div id="facts"></div><div class="go"><button id="again" class="main">Nog een keer</button><p id="next"></p></div></div></div>
 </div>
 <div id="menu"><div id="card">
   <h1>Rushtown</h1>
   <p id="lead">Zoek een wapen, blijf voor op de storm en houd als laatste stand.</p>
   <label>Je naam<input id="name" maxlength="14" autocomplete="off" placeholder="Speler"></label>
   <div id="colors" role="group" aria-label="Kleur van je pet"></div>
+  <div id="mode" role="group" aria-label="Spelsoort"><button id="m1">Teamgevecht</button><button id="m0">Laatste over</button></div>
   <button class="main" id="make">Kamer maken</button>
   <div class="row"><input id="join" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Kamercode" aria-label="Kamercode"><button id="go">Meedoen</button></div>
   <div class="row two"><button id="solo">Oefenen tegen bots</button><button id="gear2">Instellingen</button></div>
   <p id="tot"></p>
   <p id="msg" role="status"></p>
-  <details class="small"><summary>Hoe werkt het?</summary><p>Telefoon: sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Je klimt vanzelf op kisten. Tik tijdens het sprinten op de slideknop.</p><p>Computer: WASD lopen, Shift sprinten, C bukken, of sliden tijdens het sprinten, spatie springen en klimmen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, E pakken, R herladen, Esc muis vrij.</p></details>
+  <details class="small"><summary>Hoe werkt het?</summary><p>Telefoon: sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Je klimt vanzelf op kisten. Tik tijdens het sprinten op de slideknop. De mesknop verschijnt als een tegenstander vlakbij is.</p><p>Teamgevecht: jouw team is blauw. Sta op plein A of B om het te veroveren, een plein levert steeds punten op. Een tegenstander uitschakelen is 1 punt. Het eerste team met 60 punten wint. Blijf je 4 seconden ongedeerd, dan herstelt je leven.</p><p>Computer: WASD lopen, Shift sprinten, C bukken, of sliden tijdens het sprinten, spatie springen en klimmen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, G granaat, V mes, E pakken, R herladen, Esc muis vrij.</p></details>
 </div></div>
 <div id="sets" hidden><div role="dialog" aria-label="Instellingen"><h2>Instellingen</h2>
   <label>Gevoeligheid van kijken<input id="sm" type="range" min=".3" max="2.5" step=".1"></label>

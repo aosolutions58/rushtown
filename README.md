@@ -1,6 +1,9 @@
 # Rushtown
 
-Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en houd als laatste stand. Speel met maximaal 8 vrienden via een link; bots vullen het potje aan tot 10.
+Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vullen aan tot 10.
+
+- **Teamgevecht**: 5 tegen 5. Verover plein A en B en schakel tegenstanders uit. Na 3 seconden doe je weer mee, het eerste team met 60 punten wint (of de hoogste stand na 5 minuten).
+- **Laatste over**: battle royale. Zoek een wapen, blijf voor op de storm en houd als laatste stand.
 
 ## Spelen
 
@@ -16,6 +19,8 @@ Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en ho
 | Wapen wisselen | Q, 1/2 of muiswiel | Tik op je wapen |
 | Wapen pakken of kist openen | E | Pak / Open kist |
 | Herladen | R | Laad |
+| Granaat gooien | G | Granaatknop |
+| Mes | V | Mesknop, verschijnt vlak bij een tegenstander |
 
 ## De map
 
