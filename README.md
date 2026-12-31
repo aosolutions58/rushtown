@@ -1,1 +1,28 @@
-# stormeiland
+# Stormeiland
+
+Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en houd als laatste stand. Speel met maximaal 8 vrienden via een link; bots vullen het potje aan tot 10.
+
+## Spelen
+
+| | Computer | Telefoon |
+|---|---|---|
+| Lopen | WASD of pijltjes | Links slepen |
+| Rondkijken | Muis (klik eerst in het spel) | Rechts slepen |
+| Schieten | Linkermuisknop | Schiet |
+| Inzoomen | Rechtermuisknop | Zoom |
+| Springen | Spatie | Spring |
+| Wapen pakken | E | Pak |
+| Herladen | R | Laad |
+
+## Hoe het werkt
+
+- `index.html`: de pagina en de vormgeving
+- `game.js`: spelregels, bots, besturing en 3D-weergave
+- `net.js`: de online verbinding
+- `lib/`: three.js r128 en supabase-js 2.121.0 (beide MIT)
+
+Er is geen bouwstap: elke webserver kan de map tonen. Lokaal: `python3 -m http.server`.
+
+Een speler in de kamer is de host en beslist over treffers en de storm. Valt die weg, dan neemt een ander het over. Supabase Realtime brengt spelers met elkaar in contact; daarna praten ze rechtstreeks via WebRTC. Lukt dat niet, dan loopt het verkeer op een laag tempo via Supabase. De sleutel in `net.js` is een publieke sleutel van een project zonder tabellen.
+
+Spelers in dezelfde kamer kunnen technisch elkaars IP-adres zien, dus deel een kamer alleen met mensen die je vertrouwt.
