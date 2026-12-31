@@ -88,7 +88,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 #pads #jump{grid-column:1/3;justify-self:end}#pads #fire{width:88px;height:88px;background:var(--hot);font-size:17px}
 @media(max-width:600px){#map{width:104px;height:104px}#tools{top:124px}#self{width:200px}#toast{top:30%;max-width:calc(100% - 32px)}}
 #take{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap}
-@media(max-width:600px){#pads{bottom:140px}#self{width:calc(100% - 32px)}#take{left:0;transform:none}#toast{top:36%}#dir{top:84px!important}#feed{top:134px!important}#start{bottom:330px}}
+@media(max-width:600px){#pads{bottom:140px}#self{width:calc(100% - 32px)}#take{left:0;transform:none}#toast{top:40%}#dir{top:84px!important}#feed{top:134px!important}#start{bottom:330px}}
 @media(max-height:500px) and (orientation:landscape){
  #map{left:12px;right:auto;top:10px;width:96px;height:96px}
  #stat{left:118px;top:10px;padding:5px 12px;font-size:13px}#stat b{font-size:19px}
@@ -102,17 +102,23 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
  #end div{padding:12px 24px}#end h2,#end.gold h2{font-size:26px}#end ol{margin:6px 0;font-size:14px}
  #card{width:min(680px,100%);padding:16px 22px;gap:9px;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}#card h1{font-size:34px}#card .small{grid-column:1/-1}#card #colors button{min-height:38px}
 }
+.ic{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ic .f{fill:currentColor;stroke:none}.gi{width:52px;height:22px;display:block;fill:currentColor;pointer-events:none}
+#pads .ic{width:34px;height:34px}#pads #fire .ic{width:46px;height:46px}#pads button.on{background:#ffce3d;color:#10242d}
+#tools button{width:44px;padding:0}#tools #code.t{width:auto;padding:0 12px;display:flex;gap:8px;align-items:center}
+#stat span{display:flex;align-items:center;gap:5px}#stat .ic{width:20px;height:20px}
+#take{display:flex;gap:8px;align-items:center;min-height:50px;background:var(--r,#ffce3d)}#take .gi{width:66px;height:28px}
 </style></head><body>
 <canvas id="cv" aria-label="Speelveld"></canvas><div id="flash"></div><div id="stick" hidden><i></i></div>
 <div id="hud" hidden>
-  <div id="stat" class="box"><span><b id="alive"></b>over</span><span><b id="kills"></b>kills</span><span><b id="zone"></b><span id="zt"></span></span></div>
+  <div id="stat" class="box"><span><b id="alive"></b><i data-i="man" role="img" aria-label="over"></i></span><span><b id="kills"></b><i data-i="skull" role="img" aria-label="uitgeschakeld"></i></span><span><b id="zone"></b><i id="zt" role="img"></i></span></div>
   <ol id="feed"></ol><canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
-  <div id="tools"><button id="code" title="Kopieer de kamercode"></button><claude-share></claude-share><button id="full" hidden title="Volledig scherm">Groot</button><button id="gear">Instellingen</button><button id="out">Stoppen</button></div>
+  <div id="tools"><button id="code" aria-label="Vrienden uitnodigen" title="Vrienden uitnodigen"></button><claude-share></claude-share><button id="full" data-i="full" aria-label="Volledig scherm" title="Volledig scherm" hidden></button><button id="gear" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="out" data-i="out" aria-label="Stoppen" title="Stoppen"></button></div>
   <div id="toast" class="box big" role="status"></div>
   <button id="start" class="main">Start het potje</button>
   <div id="self" class="box"><button id="take" hidden></button><div class="hb"><b id="sn"></b><div class="bar"><i id="sh"></i></div></div><div class="hb"><b id="hn"></b><div class="bar"><i id="hp"></i></div></div><div id="gun" title="Wissel van wapen"><span id="gn"></span><span id="am"></span><span id="g2" hidden></span></div></div>
   <div id="scope" hidden></div><div id="nums"></div><div id="fps" class="box" hidden></div><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
-  <div id="pads" hidden><button id="duck">Buk</button><button id="rel">Laad</button><button id="zoom">Zoom</button><button id="jump">Spring</button><button id="fire">Schiet</button></div>
+  <div id="pads" hidden><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
   <div id="end" hidden><div><h2 id="win"></h2><ol id="rank"></ol><p id="next"></p></div></div>
 </div>
 <div id="menu"><div id="card">

@@ -233,7 +233,7 @@ async function enter(c){
   }catch(e){console.warn(e);$('msg').textContent=(inClaude?'Online spelen lukt hier niet. Log in bij Claude en open de pagina opnieuw, of oefen tegen bots.':'Verbinden lukt nu niet. Controleer je internet en probeer het opnieuw, of oefen tegen bots.')}
   busy=false;
 }
-function begin(){playing=true;$('menu').hidden=true;$('hud').hidden=false;$('code').hidden=!room;$('code').textContent=inClaude?'Kamer '+code:'Nodig uit';$('msg').textContent='';evN=null;feed=[];lastHp=100;lastPh=-1;
+function begin(){playing=true;$('menu').hidden=true;$('hud').hidden=false;$('code').hidden=!room;$('code').innerHTML=icon('invite');$('code').classList.toggle('t',inClaude);if(inClaude)$('code').append(code);$('msg').textContent='';evN=null;feed=[];lastHp=100;lastPh=-1;
   document.activeElement?.blur();audio();$('full').hidden=!touch||!document.fullscreenEnabled||!!document.fullscreenElement;if(touch&&H>W)setTimeout(()=>playing&&toast('Tip: draai je telefoon, dan zie je meer',performance.now(),3500),3000);if(!room){me='me';who={me:{n:myName(),c:color}};G=fresh(1)}}
 function leave(){const r=room;room=null;playing=false;me='me';code='';hosting=true;who={};G=fresh(1);fire=mouse.d=mouse.z=btn=scope=duck=false;L=A=null;document.exitPointerLock?.();r?.leave().catch(()=>{});try{location.hash=''}catch{}$('menu').hidden=false;$('hud').hidden=true;$('make').textContent='Kamer maken';$('make').onclick=mk;stat()}
 addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
@@ -291,6 +291,26 @@ function beep(f,d,type='sine',to=f*.6,v=.06){v*=set.v*1.4;if(!ac||!playing||v<.0
 
 function noise(d,f,v){v*=set.v*1.4;if(!ac||!playing||v<.0006)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;l.type='lowpass';l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(Math.max(60,f*.15),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(l).connect(g).connect(ac.destination);s.start(t,Math.random()*.1,d)}
+
+/* ---------- symbolen ---------- */
+const IC={fire:'<g transform="rotate(45 12 12)"><path class="f" d="M8 14.5V9.5C8 5.5 10 2.5 12 1c2 1.5 4 4.5 4 8.5v5z"/><path class="f" d="M8 16h8v5.5H8z"/></g>',
+  rel:'<path d="M20.5 12a8.5 8.5 0 1 1-2.600-6.100"/><path d="M20.800 2.5v4.700h-4.700"/><path class="f" d="M10 16.5v-5c0-2 1-3.5 2-4.300 1 .8 2 2.300 2 4.300v5z"/>',
+  zoom:'<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/><circle class="f" cx="12" cy="12" r="1.5"/>',
+  jump:'<circle class="f" cx="12" cy="4" r="2.5"/><path d="M12 7.5v5.5M12 9L7.5 5.5M12 9l4.5-3.5M12 13l-4 1.500.5 3.5M12 13l4 1 1.5 3.5M6 22h12"/>',
+  duck:'<circle class="f" cx="13.5" cy="7" r="2.600"/><path d="M12.5 10.5L8 15.5l5.5 1.5-1.5 4.5M12 12l5 2M8 15.5L5 18M4 22h16"/>',
+  gear:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.5"/>',
+  out:'<path d="M14 3H5v18h9M10 12h11M17 8l4 4-4 4"/>',full:'<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/>',
+  invite:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4.5 3-7 7-7s7 2.5 7 7M19 7v6M16 10h6"/>',
+  man:'<circle class="f" cx="12" cy="7" r="4.5"/><path class="f" d="M3.5 22c0-5.5 3.5-8.5 8.5-8.5s8.5 3 8.5 8.5z"/>',
+  skull:'<path d="M5 15.5C3.5 14 3 12.5 3 10.5 3 5.5 7 2.5 12 2.5s9 3 9 8c0 2-.5 3.5-2 5v3h-3.5V21h-7v-2.5H5z"/><circle class="f" cx="8.5" cy="11" r="2"/><circle class="f" cx="15.5" cy="11" r="2"/>',
+  clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2.5"/>',storm:'<path d="M3 5h18M5.5 9.5h13M8 14h9M10.5 18.5h4"/>',wait:'<path d="M6 2.5h12M6 21.5h12M7 2.5c0 5 5 6 5 9.5s-5 4.5-5 9.5M17 2.5c0 5-5 6-5 9.5s5 4.5 5 9.5"/>',
+  hand:'<path d="M7 12V5.5a1.600 1.600 0 0 1 3.200 0V11 3.600a1.600 1.600 0 0 1 3.200 0V11 4.800a1.600 1.600 0 0 1 3.200 0V12 8a1.600 1.600 0 0 1 3.200 0v6.5c0 4.5-2.800 7-6.5 7-3.5 0-5.300-1.5-7-4.5L3.5 13a1.700 1.700 0 0 1 2.700-2z"/>',
+  chest:'<path d="M3 11V8.5C3 6 5 4 7.5 4h9C19 4 21 6 21 8.5V11zM3 11h18v9H3z"/><path class="f" d="M10 9.5h4V15h-4z"/>'};
+const GI=['<path d="M12 4h25v6H23l-1 2h-3l-2 7h-6l2-9h-1z"/>','<path d="M2 5h8v2h4V4h18v2h12v3H32v2h-3l2 8h-5l-2-8h-3l-2 6h-5l1-6h-5l-5 5H2z"/>','<path d="M1 9l12-4h33v2H28v1h18v2H36v2H24v-2h-4l-3 3h-4l-10 3z"/>','<path d="M1 9l11-3h8V4h-2V1h13v3h-2v2h17v2H30v3h-5l1 4h-4l-1-4h-3l-2 5h-4l1-5-11 4z"/>'];
+const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`,gunIcon=w=>`<svg class="gi" viewBox="0 0 48 20" aria-hidden="true">${GI[w]}</svg>`;
+// Alleen opnieuw tekenen als er iets verandert.
+const put=(id,key,html,label)=>{const e=$(id);if(e.dataset.k===key)return;e.dataset.k=key;e.innerHTML=html;if(label)e.setAttribute('aria-label',label)};
+for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=icon(e.dataset.i);
 
 /* ---------- gevoel ---------- */
 let kick=0,shake=0,punch=0,dip=0,air0=false;
@@ -557,13 +577,13 @@ function hud(now){
   if(G.ph!==lastPh){if(G.ph===2&&lastPh===1&&p){tot.n++;tot.k+=p.k;if(p.pl===1)tot.w++;store('storm-tot',tot);if(p.pl===1)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',f,.09),i*130))}lastPh=G.ph;if(G.ph===1)toast('Zoek een wapen!',now)}
   const z=storm(G.t),live=Object.values(G.p).filter(o=>o.hp>0).length;
   if(G.ph===1&&z.mv!==lastMv){lastMv=z.mv;if(z.mv&&z.left)toast('De storm komt dichterbij',now)}
-  $('alive').textContent=live;$('kills').textContent=p?.k||0;$('zone').textContent=G.ph===1?Math.ceil(z.left):'';$('zt').textContent=G.ph!==1?'wachten':z.mv?'storm krimpt':'tot storm';
+  $('alive').textContent=live;$('kills').textContent=p?.k||0;$('zone').textContent=G.ph===1?Math.ceil(z.left):'';{const k=G.ph!==1?'wait':z.mv?'storm':'clock';put('zt',k,icon(k),{wait:'wachten',storm:'storm krimpt',clock:'tot storm'}[k])}
   $('feed').replaceChildren(...feed.map(f=>{const l=document.createElement('li');l.textContent=f[1];return l}));
   $('start').hidden=!(room&&hosting&&G.ph===0);if(room&&G.ph===0)toast(hosting?`${Object.keys(who).length} in de kamer. Nodig vrienden uit met de link`:'Wachten tot het potje start',now,300);
   else if(room&&!p)toast('Je kijkt mee en speelt het volgende potje',now,300);
   $('self').hidden=!(p?.hp>0);
-  if(p){$('hp').style.width=p.hp+'%';$('sh').style.width=p.sh+'%';$('hn').textContent=Math.ceil(p.hp);$('sn').textContent=Math.ceil(p.sh);$('gun').style.setProperty('--r',RAR[p.w]);$('g2').hidden=!(p.o>=0);if(p.o>=0){$('g2').textContent=GUN[p.o].n;$('g2').style.setProperty('--r',RAR[p.o])}$('gn').textContent=GUN[p.w].n;$('am').textContent=p.rl>0?'Herladen':p.am+' / '+GUN[p.w].m;
-    const i=itemAt(p),ch=G.k[i]==='c',k=i>=0?KIND[G.k[i]]:0;$('take').hidden=!(i>=0&&(ch||p.o>=0));if(i>=0)$('take').textContent=ch?(touch?'Open kist':'E: open kist'):(touch?'Pak ':'E: pak ')+GUN[k].n;const cd=M.loot.reduce((a,l,i)=>G.k[i]==='c'?Math.min(a,hyp(l[0]-p.x,l[1]-p.y)):a,999);if(cd<420&&Math.random()<.3)beep(1400+Math.random()*1200,.5,'sine',1900,.03*(1-cd/420))}
+  if(p){$('hp').style.width=p.hp+'%';$('sh').style.width=p.sh+'%';$('hn').textContent=Math.ceil(p.hp);$('sn').textContent=Math.ceil(p.sh);$('gun').style.setProperty('--r',RAR[p.w]);$('g2').hidden=!(p.o>=0);if(p.o>=0){put('g2','g'+p.o,gunIcon(p.o),GUN[p.o].n);$('g2').style.setProperty('--r',RAR[p.o])}put('gn','g'+p.w,gunIcon(p.w),GUN[p.w].n);$('am').textContent=p.rl>0?'…':p.am+' / '+GUN[p.w].m;
+    const i=itemAt(p),ch=G.k[i]==='c',k=i>=0?KIND[G.k[i]]:0;$('take').hidden=!(i>=0&&(ch||p.o>=0));if(i>=0){put('take',(ch?'c':'g'+k)+touch,(touch?'':'<b>E</b>')+(ch?icon('chest'):icon('hand')+gunIcon(k)),ch?'Open kist':'Pak '+GUN[k].n);$('take').style.setProperty('--r',ch?'#ffce3d':RAR[k])}$('rel').classList.toggle('on',p.rl>0);$('zoom').classList.toggle('on',scope);$('duck').classList.toggle('on',duck);const cd=M.loot.reduce((a,l,i)=>G.k[i]==='c'?Math.min(a,hyp(l[0]-p.x,l[1]-p.y)):a,999);if(cd<420&&Math.random()<.3)beep(1400+Math.random()*1200,.5,'sine',1900,.03*(1-cd/420))}
   $('end').hidden=G.ph!==2;$('end').classList.toggle('gold',p?.pl===1);
   if(G.ph===2){const r=Object.entries(G.p).sort((a,b)=>a[1].pl-b[1].pl);if(r[0])$('win').textContent=r[0][0]===me?'#1 Jij wint!':info(r[0][0]).n+' wint!';$('next').textContent='Volgend potje over '+Math.max(0,Math.ceil(PAUSE-G.t));
     $('rank').replaceChildren(...r.slice(0,6).map(([id,q])=>{const l=document.createElement('li');l.textContent=`${info(id).n}, ${q.k} uitgeschakeld`;return l}))}
