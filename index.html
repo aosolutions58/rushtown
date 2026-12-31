@@ -45,11 +45,12 @@ input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-se
 #tools claude-share{pointer-events:auto;--claude-color:#fff;--claude-background:#0c3f52}
 #toast{position:absolute;top:24%;left:0;right:0;margin:auto;width:fit-content;max-width:calc(100% - 180px);text-align:center;font-size:21px}
 #toast:empty{display:none}
-#self{position:absolute;left:0;right:0;margin:auto;bottom:16px;width:min(290px,calc(100% - 32px));display:grid;gap:6px}
+#self{position:absolute;left:0;right:0;margin:auto;bottom:16px;width:min(350px,calc(100% - 32px));display:grid;gap:6px}
 #self div.bar{height:12px;border-radius:6px;background:#062b39;overflow:hidden}
 #self i{display:block;height:100%;width:0}
-#hp{background:#f4604d}#sh{background:#55c7ef}
-#gun{display:flex;justify-content:space-between;font-weight:800}
+#hp{background:linear-gradient(#8bea4f,#4fbf2c)}#sh{background:linear-gradient(#6fd9ff,#2f9df0)}#self i{transition:width .15s}
+.hb{display:grid;grid-template-columns:34px 1fr;align-items:center;font:400 17px/1 "Lilita One",sans-serif}
+#gun{display:flex;gap:8px;align-items:center;font-weight:800;pointer-events:auto;cursor:pointer}#gun #gn,#g2{border-radius:8px;padding:3px 9px;background:var(--r,#889);color:#10242d}#am{flex:1;text-align:right;font:400 18px/1 "Lilita One",sans-serif}#g2{opacity:.65;font-size:13px}
 #take{justify-self:center;background:#ffce3d;color:var(--ink)}
 #start{position:absolute;left:0;right:0;margin:auto;bottom:120px;width:fit-content}
 #end{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
@@ -69,17 +70,22 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 #nums .hd{color:#ffd44a;font-size:28px}
 #scope{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 0 min(38vw,38vh),#0b1418 calc(min(38vw,38vh) + 2px))}
 #scope::before,#scope::after{content:"";position:absolute;background:#0b1418cc}#scope::before{left:50%;top:0;bottom:0;width:1.5px}#scope::after{top:50%;left:0;right:0;height:1.5px}
-#dir{position:absolute;left:0;right:0;margin:auto;top:12px;width:fit-content;display:flex;gap:8px;align-items:center;font-weight:800}
-@media(max-width:760px){#dir{top:74px;left:12px;right:auto;margin:0}#feed{top:124px!important}}
+#dir{position:absolute;left:0;right:0;margin:auto;top:44px;width:fit-content;display:flex;gap:8px;align-items:center;font-weight:800}
+@media(max-width:760px){#comp{display:none}#dir{top:74px;left:12px;right:auto;margin:0}#feed{top:124px!important}}
 #flash{position:fixed;inset:0;background:radial-gradient(circle,transparent 35%,#e2412f);opacity:0;pointer-events:none}
-#aim{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #1c2b33}
-#aim::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
-#aim.hit{border-color:var(--hot);transform:scale(1.25)}
+#aim{position:absolute;left:50%;top:50%;--g:8px;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009,
+ calc(var(--g)*-1) 0 0 -.5px #fff,calc(var(--g)*-1 - 2px) 0 0 -.5px #fff,calc(var(--g)*-1 - 4px) 0 0 -.5px #fff,var(--g) 0 0 -.5px #fff,calc(var(--g) + 2px) 0 0 -.5px #fff,calc(var(--g) + 4px) 0 0 -.5px #fff,
+ 0 calc(var(--g)*-1) 0 -.5px #fff,0 calc(var(--g)*-1 - 2px) 0 -.5px #fff,0 calc(var(--g)*-1 - 4px) 0 -.5px #fff,0 var(--g) 0 -.5px #fff,0 calc(var(--g) + 2px) 0 -.5px #fff,0 calc(var(--g) + 4px) 0 -.5px #fff;filter:drop-shadow(0 0 1px #000a)}
+#aim::before,#aim::after{content:"";position:absolute;left:-13px;top:.5px;width:30px;height:3px;opacity:0;background:linear-gradient(90deg,#fff 32%,transparent 32% 68%,#fff 68%)}
+#aim::before{transform:rotate(45deg)}#aim::after{transform:rotate(-45deg)}#aim.hit::before,#aim.hit::after{opacity:1}#aim.hit.crit::before,#aim.hit.crit::after{background:linear-gradient(90deg,#ffd44a 32%,transparent 32% 68%,#ffd44a 68%)}
+#comp{position:absolute;left:0;right:0;margin:auto;top:10px;width:320px;height:26px}
+#nums .sd{color:#6fd6ff}
+#end.gold h2{font-size:44px;color:#d98a00}#end:not([hidden])>div{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#end>div{animation:none!important}}
 #stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;background:#0c3f5277;pointer-events:none}
 #stick i{position:absolute;left:27px;top:27px;width:46px;height:46px;border-radius:50%;background:#fff}
-#pads{position:absolute;right:16px;bottom:104px;display:grid;grid-template-columns:auto auto;gap:10px;place-items:center}
+#pads{position:absolute;right:16px;bottom:104px;display:grid;grid-template-columns:auto auto auto;gap:8px;place-items:center}
 #pads button{width:64px;height:64px;font-size:14px;border-radius:50%;padding:0;touch-action:none;background:var(--dark);color:#fff}
-#pads #fire{width:88px;height:88px;background:var(--hot);font-size:17px}
+#pads #jump{grid-column:1/3;justify-self:end}#pads #fire{width:88px;height:88px;background:var(--hot);font-size:17px}
 @media(max-width:600px){#map{width:104px;height:104px}#tools{top:124px}#self{width:200px}#toast{top:30%;max-width:calc(100% - 32px)}}
 </style></head><body>
 <canvas id="cv" aria-label="Speelveld"></canvas><div id="flash"></div><div id="stick" hidden><i></i></div>
@@ -89,9 +95,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <div id="tools"><button id="code" title="Kopieer de kamercode"></button><claude-share></claude-share><button id="gear">Instellingen</button><button id="out">Stoppen</button></div>
   <div id="toast" class="box big" role="status"></div>
   <button id="start" class="main">Start het potje</button>
-  <div id="self" class="box"><button id="take" hidden></button><div class="bar"><i id="sh"></i></div><div class="bar"><i id="hp"></i></div><div id="gun"><span id="gn"></span><span id="am"></span></div></div>
-  <div id="scope" hidden></div><div id="nums"></div><div id="fps" class="box" hidden></div><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
-  <div id="pads" hidden><button id="rel">Laad</button><button id="zoom">Zoom</button><button id="jump">Spring</button><button id="fire">Schiet</button></div>
+  <div id="self" class="box"><button id="take" hidden></button><div class="hb"><b id="sn"></b><div class="bar"><i id="sh"></i></div></div><div class="hb"><b id="hn"></b><div class="bar"><i id="hp"></i></div></div><div id="gun" title="Wissel van wapen"><span id="gn"></span><span id="am"></span><span id="g2" hidden></span></div></div>
+  <div id="scope" hidden></div><div id="nums"></div><div id="fps" class="box" hidden></div><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
+  <div id="pads" hidden><button id="duck">Buk</button><button id="rel">Laad</button><button id="zoom">Zoom</button><button id="jump">Spring</button><button id="fire">Schiet</button></div>
   <div id="end" hidden><div><h2 id="win"></h2><ol id="rank"></ol><p id="next"></p></div></div>
 </div>
 <div id="menu"><div id="card">
@@ -104,7 +110,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <div class="row two"><button id="solo">Oefenen tegen bots</button><button id="gear2">Instellingen</button></div>
   <p id="tot"></p>
   <p id="msg" role="status"></p>
-  <p class="small">Computer: WASD lopen, muis kijken en schieten, rechtermuisknop inzoomen, spatie springen, E pakken, R herladen, Esc muis vrij. Telefoon: links slepen om te lopen, rechts om te kijken.</p>
+  <p class="small">Computer: WASD lopen, Shift sprinten, C bukken of sliden, spatie springen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, E pakken, R herladen, Esc muis vrij. Telefoon: links slepen om te lopen, ver slepen om te sprinten, rechts slepen om te kijken.</p>
 </div></div>
 <div id="sets" hidden><div role="dialog" aria-label="Instellingen"><h2>Instellingen</h2>
   <label>Gevoeligheid van kijken<input id="sm" type="range" min=".3" max="2.5" step=".1"></label>
