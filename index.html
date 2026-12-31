@@ -50,7 +50,7 @@ input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-se
 #self i{display:block;height:100%;width:0}
 #hp{background:linear-gradient(#8bea4f,#4fbf2c)}#sh{background:linear-gradient(#6fd9ff,#2f9df0)}#self i{transition:width .15s}
 .hb{display:grid;grid-template-columns:34px 1fr;align-items:center;font:400 17px/1 "Lilita One",sans-serif}
-#gun{display:flex;gap:8px;align-items:center;font-weight:800;pointer-events:auto;cursor:pointer}#gun #gn,#g2{border-radius:8px;padding:3px 9px;background:var(--r,#889);color:#10242d}#am{flex:1;text-align:right;font:400 18px/1 "Lilita One",sans-serif}#g2{opacity:.65;font-size:13px}
+#gun{display:flex;gap:8px;align-items:center;font-weight:800;pointer-events:auto;cursor:pointer}#gun #gn,#g2{border-radius:8px;padding:3px 9px;background:var(--r,#889);color:#10242d}#am{white-space:nowrap;flex:1;text-align:right;font:400 18px/1 "Lilita One",sans-serif}#g2{opacity:.65;font-size:13px}
 #take{justify-self:center;background:#ffce3d;color:var(--ink)}
 #start{position:absolute;left:0;right:0;margin:auto;bottom:120px;width:fit-content}
 #end{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
@@ -87,12 +87,27 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 #pads button{width:64px;height:64px;font-size:14px;border-radius:50%;padding:0;touch-action:none;background:var(--dark);color:#fff}
 #pads #jump{grid-column:1/3;justify-self:end}#pads #fire{width:88px;height:88px;background:var(--hot);font-size:17px}
 @media(max-width:600px){#map{width:104px;height:104px}#tools{top:124px}#self{width:200px}#toast{top:30%;max-width:calc(100% - 32px)}}
+#take{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap}
+@media(max-width:600px){#pads{bottom:140px}#self{width:calc(100% - 32px)}#take{left:0;transform:none}#toast{top:36%}#dir{top:84px!important}#feed{top:134px!important}#start{bottom:330px}}
+@media(max-height:500px) and (orientation:landscape){
+ #map{left:12px;right:auto;top:10px;width:96px;height:96px}
+ #stat{left:118px;top:10px;padding:5px 12px;font-size:13px}#stat b{font-size:19px}
+ #dir{left:118px!important;right:auto;margin:0;top:62px!important;padding:3px 10px;font-size:14px}
+ #feed{left:12px;top:112px!important;font-size:13px;max-width:38%}
+ #tools{top:10px;display:flex;gap:6px}#tools button{padding:0 10px;font-size:13px}
+ #comp{display:none}
+ #self{width:270px;bottom:8px;padding:6px 10px;gap:4px}#gun{font-size:14px}#self div.bar{height:9px}.hb{font-size:14px}
+ #pads{right:14px;bottom:12px}#pads button{width:58px;height:58px;font-size:13px}#pads #fire{width:82px;height:82px}
+ #toast{top:20%;font-size:18px;padding:5px 12px;max-width:44%}#start{bottom:96px}
+ #end div{padding:12px 24px}#end h2,#end.gold h2{font-size:26px}#end ol{margin:6px 0;font-size:14px}
+ #card{width:min(680px,100%);padding:16px 22px;gap:9px;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}#card h1{font-size:34px}#card .small{grid-column:1/-1}#card #colors button{min-height:38px}
+}
 </style></head><body>
 <canvas id="cv" aria-label="Speelveld"></canvas><div id="flash"></div><div id="stick" hidden><i></i></div>
 <div id="hud" hidden>
   <div id="stat" class="box"><span><b id="alive"></b>over</span><span><b id="kills"></b>kills</span><span><b id="zone"></b><span id="zt"></span></span></div>
   <ol id="feed"></ol><canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
-  <div id="tools"><button id="code" title="Kopieer de kamercode"></button><claude-share></claude-share><button id="gear">Instellingen</button><button id="out">Stoppen</button></div>
+  <div id="tools"><button id="code" title="Kopieer de kamercode"></button><claude-share></claude-share><button id="full" hidden title="Volledig scherm">Groot</button><button id="gear">Instellingen</button><button id="out">Stoppen</button></div>
   <div id="toast" class="box big" role="status"></div>
   <button id="start" class="main">Start het potje</button>
   <div id="self" class="box"><button id="take" hidden></button><div class="hb"><b id="sn"></b><div class="bar"><i id="sh"></i></div></div><div class="hb"><b id="hn"></b><div class="bar"><i id="hp"></i></div></div><div id="gun" title="Wissel van wapen"><span id="gn"></span><span id="am"></span><span id="g2" hidden></span></div></div>

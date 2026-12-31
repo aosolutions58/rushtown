@@ -234,7 +234,7 @@ async function enter(c){
   busy=false;
 }
 function begin(){playing=true;$('menu').hidden=true;$('hud').hidden=false;$('code').hidden=!room;$('code').textContent=inClaude?'Kamer '+code:'Nodig uit';$('msg').textContent='';evN=null;feed=[];lastHp=100;lastPh=-1;
-  document.activeElement?.blur();audio();if(!room){me='me';who={me:{n:myName(),c:color}};G=fresh(1)}}
+  document.activeElement?.blur();audio();$('full').hidden=!touch||!document.fullscreenEnabled||!!document.fullscreenElement;if(touch&&H>W)setTimeout(()=>playing&&toast('Tip: draai je telefoon, dan zie je meer',performance.now(),3500),3000);if(!room){me='me';who={me:{n:myName(),c:color}};G=fresh(1)}}
 function leave(){const r=room;room=null;playing=false;me='me';code='';hosting=true;who={};G=fresh(1);fire=mouse.d=mouse.z=btn=scope=duck=false;L=A=null;document.exitPointerLock?.();r?.leave().catch(()=>{});try{location.hash=''}catch{}$('menu').hidden=false;$('hud').hidden=true;$('make').textContent='Kamer maken';$('make').onclick=mk;stat()}
 addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
 
@@ -603,6 +603,9 @@ const openSet=o=>{$('sets').hidden=!o;if(o){document.exitPointerLock?.();keys.cl
 $('sm').value=set.m;$('sv').value=set.v;$('sq').value=set.q;$('sb').value=set.b;$('sf').checked=!!set.f;$('sf').onchange=e=>{set.f=e.target.checked;store('storm-set',set)};
 $('sm').oninput=e=>{set.m=+e.target.value;store('storm-set',set)};$('sv').oninput=e=>{set.v=+e.target.value;store('storm-set',set)};$('sb').onchange=e=>{set.b=+e.target.value;store('storm-set',set)};
 $('sq').onchange=e=>{set.q=e.target.value;store('storm-set',set);$('qn').hidden=false};
+// Volledig scherm en liggend, waar het toestel dat toelaat (iPhone kent dit niet).
+$('full').onclick=async e=>{e.target.blur();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation?.lock?.('landscape')}}catch{}};
+addEventListener('fullscreenchange',()=>{$('full').hidden=!!document.fullscreenElement||!touch||!document.fullscreenEnabled});
 const stat=()=>$('tot').textContent=tot.n?`${tot.n} ${tot.n===1?'potje':'potjes'}, ${tot.w} gewonnen, ${tot.k} uitgeschakeld`:'';stat();
 const linkTo=()=>location.href.split('#')[0]+'#kamer-'+code.toLowerCase();
 $('code').onclick=async e=>{e.target.blur();const now=()=>performance.now();
