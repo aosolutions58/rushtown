@@ -10,12 +10,16 @@ Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en ho
 | Rondkijken | Muis (klik eerst in het spel) | Rechts slepen |
 | Schieten | Linkermuisknop | Rode knop, links of rechts |
 | Inzoomen | Rechtermuisknop | Zoom |
-| Springen | Spatie | Springknop, en vanzelf op kisten |
+| Springen en klimmen | Spatie, blijf doorlopen tegen de rand | Springknop, en vanzelf op kisten |
 | Sprinten | Shift | Links ver omhoog slepen, loslaten = blijven rennen |
-| Bukken, of sliden tijdens sprinten | C | Bukknop |
+| Bukken, of sliden tijdens sprinten | C (spring uit een slide om vaart te houden) | Bukknop |
 | Wapen wisselen | Q, 1/2 of muiswiel | Tik op je wapen |
 | Wapen pakken of kist openen | E | Pak / Open kist |
 | Herladen | R | Laad |
+
+## De map
+
+Een vaste stad met twee pleinen (A en B), een midden, een lange laan, een korte hoge route en een tunnel. De plattegrond staat als tekst bovenaan `game.js` (`TOWN`): elk teken is een vak, dus je past de map aan door tekens te veranderen. Buit en storm liggen elk potje anders.
 
 ## Hoe het werkt
 
