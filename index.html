@@ -2,26 +2,30 @@
 <html lang="nl"><head><meta charset="utf-8">
 <title>Stormeiland</title>
 <meta name="claude:search" content="Stormeiland is a realtime multiplayer battle royale in Dutch: a 3D third-person shooter with cartoon characters on a sunny tropical island. Players search houses for weapons, jump on crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Gratis 3D battle royale in je browser. Stuur je vrienden een link en speel samen.">
 <meta property="og:title" content="Stormeiland"><meta property="og:description" content="Speel mee! Wie blijft als laatste over?">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23128a9c%22/%3E%3Ccircle cx=%2216%22 cy=%2217%22 r=%229%22 fill=%22%23ecd29a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%237dab45%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{--sea:#128a9c;--deep:#0c3f52;--ink:#1c2b33;--sand:#fff3d3;--hot:#e2412f;--dark:#0c3f52e6}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+:root{--sea:#128a9c;--deep:#0c3f52;--ink:#1c2b33;--sand:#fff3d3;--hot:#e2412f;--sun:#ffce3d;--glass:#0b2a3a8c;--k:1;--L:env(safe-area-inset-left,0px);--R:env(safe-area-inset-right,0px);--T:env(safe-area-inset-top,0px);--B:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:manipulation}
 body{margin:0;overflow:hidden;background:var(--sea);color:var(--ink);color-scheme:light;font:600 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-canvas{touch-action:none}
+canvas,#hud,#hud *{touch-action:none}
 #cv{position:fixed;inset:0;width:100%;height:100%}
 h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
 button,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:0}
-button{cursor:pointer;background:#f3d995;padding:0 16px;font-weight:800}
+button{cursor:pointer;background:#f3d995;padding:0 16px;font-weight:800;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 p{margin:0}
-#menu{position:fixed;inset:0;overflow:auto;display:grid;padding:16px}
-#card{margin:auto;width:min(400px,100%);background:var(--sand);border-radius:26px;padding:24px;box-shadow:0 10px 0 var(--deep);display:grid;gap:14px}
+.ic{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ic .f{fill:currentColor;stroke:none}.gi{width:52px;height:22px;display:block;fill:currentColor;pointer-events:none}
+/* startscherm */
+#menu{position:fixed;inset:0;overflow:auto;display:grid;padding:calc(16px + var(--T)) calc(16px + var(--R)) calc(16px + var(--B)) calc(16px + var(--L))}
+#card{margin:auto 0 auto max(0px,4vw);width:min(400px,100%);background:var(--sand);border-radius:26px;padding:22px 24px;box-shadow:0 10px 0 var(--deep);display:grid;gap:12px}
 h1{font-size:46px;color:var(--deep)}
 label{font-weight:800;display:grid;gap:6px}
 input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}
@@ -30,100 +34,111 @@ input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-se
 #colors [aria-pressed=true]{outline:3px solid var(--ink)}
 .main{background:var(--hot);color:#fff;font-size:18px;min-height:52px}
 .row{display:grid;grid-template-columns:1fr auto;gap:8px}
-#msg{color:#a82213}
-#msg:empty{display:none}
+#msg{color:#a82213}#msg:empty,#tot:empty{display:none}#tot{font-size:14px;font-weight:800}
+.small{font-size:14px}.two{grid-template-columns:auto auto}.two button{padding:0 8px;font-size:15px}
+summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
+/* speelscherm */
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff}
 #hud button{pointer-events:auto}
-.box{background:var(--dark);border-radius:14px;padding:8px 14px}
-#stat{position:absolute;left:12px;top:12px;display:flex;gap:14px;font-weight:800}
-#stat b{font:400 24px/1 "Lilita One",sans-serif;display:block}
-#feed{position:absolute;left:12px;top:82px;margin:0;padding:0;list-style:none;font-size:14px;max-width:55%}
-#feed li{width:fit-content;padding:3px 10px;margin-bottom:4px;border-radius:9px;background:var(--dark)}
-#map{position:absolute;right:12px;top:12px;width:132px;height:132px;border-radius:14px;border:3px solid var(--deep);background:var(--sea)}
-#tools{position:absolute;right:12px;top:152px;display:grid;gap:6px;justify-items:end}
-#tools button{background:var(--dark);color:#fff;font-size:14px;padding:0 12px}
+.box{background:var(--glass);border-radius:12px;padding:8px 14px}
+#map{position:absolute;left:calc(12px + var(--L));top:calc(12px + var(--T));width:128px;height:128px;border-radius:50%;border:2px solid #ffffffb0;background:var(--sea)}
+#stat{position:absolute;left:calc(150px + var(--L));top:calc(12px + var(--T));display:flex;gap:14px;padding:6px 12px}
+#stat span{display:flex;align-items:center;gap:5px}#stat b{font:400 20px/1 "Lilita One",sans-serif}#stat .ic{width:19px;height:19px}
+#dir{position:absolute;left:calc(150px + var(--L));top:calc(54px + var(--T));display:flex;gap:6px;align-items:center;font-weight:800;padding:3px 10px;background:#5b46c9c0}
+#tools{position:absolute;right:calc(12px + var(--R));top:calc(12px + var(--T));display:flex;gap:6px}
+#tools button{background:var(--glass);color:#fff;width:44px;padding:0;font-size:14px}#tools #code.t{width:auto;padding:0 12px;display:flex;gap:8px;align-items:center}
 #tools claude-share{pointer-events:auto;--claude-color:#fff;--claude-background:#0c3f52}
-#toast{position:absolute;top:24%;left:0;right:0;margin:auto;width:fit-content;max-width:calc(100% - 180px);text-align:center;font-size:21px}
-#toast:empty{display:none}
-#self{position:absolute;left:0;right:0;margin:auto;bottom:16px;width:min(350px,calc(100% - 32px));display:grid;gap:6px}
-#self div.bar{height:12px;border-radius:6px;background:#062b39;overflow:hidden}
-#self i{display:block;height:100%;width:0}
-#hp{background:linear-gradient(#8bea4f,#4fbf2c)}#sh{background:linear-gradient(#6fd9ff,#2f9df0)}#self i{transition:width .15s}
-.hb{display:grid;grid-template-columns:34px 1fr;align-items:center;font:400 17px/1 "Lilita One",sans-serif}
-#gun{display:flex;gap:8px;align-items:center;font-weight:800;pointer-events:auto;cursor:pointer}#gun #gn,#g2{border-radius:8px;padding:3px 9px;background:var(--r,#889);color:#10242d}#am{white-space:nowrap;flex:1;text-align:right;font:400 18px/1 "Lilita One",sans-serif}#g2{opacity:.65;font-size:13px}
-#take{justify-self:center;background:#ffce3d;color:var(--ink)}
-#start{position:absolute;left:0;right:0;margin:auto;bottom:120px;width:fit-content}
-#end{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
-#end div{background:var(--sand);color:var(--ink);border-radius:26px;padding:22px 28px;width:min(340px,100%);box-shadow:0 10px 0 var(--deep)}
-#end h2{font-size:32px;color:var(--deep)}
+#feed{position:absolute;right:calc(12px + var(--R));top:calc(64px + var(--T));margin:0;padding:0;list-style:none;font-size:14px;display:grid;justify-items:end;gap:3px}
+#feed li{display:flex;gap:8px;align-items:center;padding:2px 10px;border-radius:7px;background:var(--glass);font-weight:800;animation:slide .2s ease-out}#feed li.me{background:#a8301fd9}#feed .gi{width:38px;height:16px}#feed .ic{width:16px;height:16px}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+#comp{position:absolute;left:0;right:0;margin:auto;top:calc(10px + var(--T));width:320px;height:26px}
+#toast{position:absolute;top:18%;left:0;right:0;margin:auto;width:fit-content;max-width:min(520px,60%);text-align:center;font-size:20px}#toast:empty{display:none}
+#start{position:absolute;left:0;right:0;margin:auto;bottom:calc(120px + var(--B));width:fit-content}
+/* leven en wapens */
+#self{position:absolute;left:0;right:0;margin:auto;bottom:calc(14px + var(--B));width:min(330px,calc(100% - 32px));display:grid;gap:5px}
+.hb{display:grid;grid-template-columns:1fr 34px;gap:7px;align-items:center;font:400 17px/1 "Lilita One",sans-serif;text-shadow:0 1px 2px #000b}
+.bar{height:9px;border-radius:3px;background:#06202ca6;overflow:hidden;transform:skewX(-14deg)}.hb:nth-child(2) .bar{height:13px}
+.bar i{display:block;height:100%;width:0;transition:width .14s}#hp{background:linear-gradient(#a6f36a,#56c92f)}#sh{background:linear-gradient(#8be4ff,#2f9df0)}.bar.low #hp{background:linear-gradient(#ff8a70,#e2412f)}
+#slots{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+#slots button{position:relative;height:46px;min-height:0;padding:0 10px;border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(#0b2a3a66,#0b2a3a99),var(--r,#789);opacity:.72;border:2px solid transparent;transition:transform .12s,opacity .12s}
+#slots button::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:var(--r,#789)}
+#slots .on{opacity:1;border-color:#fff;transform:translateY(-4px)}#slots .no{background:var(--glass);opacity:.45}#slots .no::after{display:none}
+#slots b{font:400 21px/1 "Lilita One",sans-serif;text-shadow:0 1px 2px #000b}#slots .few b{color:#ff8a70}#slots .gi{width:62px;height:26px;filter:drop-shadow(0 1px 1px #0008)}
+#take{position:absolute;left:calc(50% + 74px);top:56%;display:flex;gap:8px;align-items:center;min-height:52px;color:var(--ink);background:var(--r,var(--sun));box-shadow:0 0 0 2px #fff,0 4px 14px #0006;animation:pop .18s ease-out}#take .gi{width:66px;height:28px}
+/* vizier */
+#aim{position:absolute;left:50%;top:50%;--g:8px;--c:#fff;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0007,
+ calc(var(--g)*-1) 0 0 -.5px var(--c),calc(var(--g)*-1 - 2px) 0 0 -.5px var(--c),calc(var(--g)*-1 - 4px) 0 0 -.5px var(--c),calc(var(--g)*-1 - 6px) 0 0 -.5px var(--c),var(--g) 0 0 -.5px var(--c),calc(var(--g) + 2px) 0 0 -.5px var(--c),calc(var(--g) + 4px) 0 0 -.5px var(--c),calc(var(--g) + 6px) 0 0 -.5px var(--c),
+ 0 calc(var(--g)*-1) 0 -.5px var(--c),0 calc(var(--g)*-1 - 2px) 0 -.5px var(--c),0 calc(var(--g)*-1 - 4px) 0 -.5px var(--c),0 calc(var(--g)*-1 - 6px) 0 -.5px var(--c),0 var(--g) 0 -.5px var(--c),0 calc(var(--g) + 2px) 0 -.5px var(--c),0 calc(var(--g) + 4px) 0 -.5px var(--c),0 calc(var(--g) + 6px) 0 -.5px var(--c);filter:drop-shadow(0 0 1px #000a)}
+#aim.foe{--c:#ff5a45}
+#aim::before,#aim::after{content:"";position:absolute;left:-14px;top:.5px;width:32px;height:3px;border-radius:2px;opacity:0;--h:#fff;background:linear-gradient(90deg,var(--h) 34%,transparent 34% 66%,var(--h) 66%)}
+#aim::before{transform:rotate(45deg) scale(var(--m,1))}#aim::after{transform:rotate(-45deg) scale(var(--m,1))}#aim.hit::before,#aim.hit::after{opacity:1}#aim.crit::before,#aim.crit::after{--h:#ffd44a}#aim.dead::before,#aim.dead::after{--h:#ff3b28;height:4px;left:-18px;width:40px}
+#ring{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:conic-gradient(var(--sun) var(--p,0%),#0b2a3a88 0);-webkit-mask:radial-gradient(circle,transparent 23px,#000 24px);mask:radial-gradient(circle,transparent 23px,#000 24px)}
+#hurt div{position:absolute;left:50%;top:50%;width:min(300px,62vmin);height:min(300px,62vmin);margin:calc(min(300px,62vmin)/-2);fill:#ff4a35;filter:drop-shadow(0 0 5px #ff2a14)}
+#foe{position:absolute;left:0;top:0;width:78px;display:grid;gap:2px;filter:drop-shadow(0 1px 2px #000a)}#foe i{display:block;height:4px;border-radius:2px;background:#4cb9ff;transition:width .1s}#foe i+i{height:6px;background:#ff5a45}
+#kill{position:absolute;left:0;right:0;top:64%;margin:auto;width:fit-content;display:flex;gap:9px;align-items:center;padding:5px 16px 5px 10px;border-radius:10px;background:linear-gradient(90deg,#e2412f,#a8241a);font:400 21px/1.2 "Lilita One",sans-serif;box-shadow:0 4px 18px #0007;animation:slam .28s cubic-bezier(.2,1.7,.4,1)}#kill i{font-style:normal;color:var(--sun);font-size:25px}
+@keyframes slam{from{transform:scale(2.1);opacity:0}}@keyframes pop{from{transform:scale(.4);opacity:0}}
+#nums{position:fixed;inset:0;overflow:hidden}
+#nums b{position:absolute;left:0;top:0;font:400 25px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px #1c2b33;paint-order:stroke fill}
+#nums .sd{color:#6fd6ff}#nums .hd{color:#ffd44a;font-size:33px}
+#scope{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 0 min(38vw,40vh),#0b1418 calc(min(38vw,40vh) + 2px))}
+#scope::before,#scope::after{content:"";position:absolute;background:#0b1418cc}#scope::before{left:50%;top:0;bottom:0;width:1.5px}#scope::after{top:50%;left:0;right:0;height:1.5px}
+#flash{position:fixed;inset:0;background:radial-gradient(circle,transparent 40%,#e2412f);opacity:0;pointer-events:none}
+#fps{position:absolute;left:12px;bottom:12px;font-size:13px;padding:3px 9px}
+/* knoppen onder je duimen */
+#stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;background:#0b2a3a55;border:2px solid #ffffff66;pointer-events:none;opacity:.6;left:calc(104px + var(--L));bottom:calc(46px + var(--B));margin:0;transform:translateX(-50%)}
+#stick.go{opacity:1}#stick i{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:#ffffffd9;box-shadow:0 2px 8px #0006}
+#stick svg{position:absolute;left:50%;top:-34px;margin-left:-13px;opacity:.55}#stick.run svg{opacity:1;color:var(--sun)}
+#pads button{position:absolute;width:calc(var(--s)*var(--k));height:calc(var(--s)*var(--k));right:calc(var(--x)*var(--k) + var(--R));bottom:calc(var(--y)*var(--k) + var(--B));min-height:0;border-radius:50%;padding:0;background:var(--glass);color:#fff;border:2px solid #ffffff8c;transition:transform .07s,background .07s}
+#pads .ic{width:56%;height:56%}#pads .dn{transform:scale(.9);background:#ffffff59}#pads .on{background:var(--sun);color:#10242d;border-color:#fff}
+#fire{--s:84px;--x:80px;--y:58px}#pads #fire,#pads #fire2{background:#e2412fb8;border-color:#fff}#pads #fire.dn,#pads #fire2.dn{background:#ff6a4f}
+#jump{--s:60px;--x:12px;--y:74px}#duck{--s:52px;--x:22px;--y:14px}#zoom{--s:60px;--x:26px;--y:148px}#rel{--s:50px;--x:176px;--y:26px}
+#pads #fire2{--s:56px;right:auto;left:calc(18px + var(--L));bottom:calc(196px + var(--B))}
+#end{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0b2a3a66}
+#end div{background:var(--sand);color:var(--ink);border-radius:26px;padding:22px 28px;width:min(340px,100%);box-shadow:0 10px 0 var(--deep);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#end h2{font-size:32px;color:var(--deep)}#end.gold h2{font-size:44px;color:#d98a00}
 #end ol{margin:12px 0;padding-left:26px;font-size:17px}
 #sets{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;overflow:auto;background:#0c3f5299}
-#sets>div{background:var(--sand);border-radius:26px;padding:24px;width:min(380px,100%);display:grid;gap:14px;color:var(--ink)}
+#sets>div{background:var(--sand);border-radius:26px;padding:22px 24px;width:min(400px,100%);display:grid;gap:12px;color:var(--ink)}
 #sets h2{font-size:30px;color:var(--deep)}
 select{font:inherit;min-height:44px;border-radius:12px;border:2px solid #d8bb72;background:#fff;color:inherit;padding:0 10px;width:100%}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
-.chk{display:flex;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;accent-color:var(--hot)}
-#fps{position:absolute;left:12px;bottom:12px;font-size:13px;padding:3px 9px}
-.small{font-size:14px}.two{grid-template-columns:auto auto}.two button{padding:0 8px;font-size:15px}#tot:empty{display:none}#tot{font-size:14px;font-weight:800}
-#nums{position:fixed;inset:0;overflow:hidden}
-#nums b{position:absolute;left:0;top:0;font:400 22px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px #1c2b33;paint-order:stroke fill}
-#nums .hd{color:#ffd44a;font-size:28px}
-#scope{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 0 min(38vw,38vh),#0b1418 calc(min(38vw,38vh) + 2px))}
-#scope::before,#scope::after{content:"";position:absolute;background:#0b1418cc}#scope::before{left:50%;top:0;bottom:0;width:1.5px}#scope::after{top:50%;left:0;right:0;height:1.5px}
-#dir{position:absolute;left:0;right:0;margin:auto;top:44px;width:fit-content;display:flex;gap:8px;align-items:center;font-weight:800}
-@media(max-width:760px){#comp{display:none}#dir{top:74px;left:12px;right:auto;margin:0}#feed{top:124px!important}}
-#flash{position:fixed;inset:0;background:radial-gradient(circle,transparent 35%,#e2412f);opacity:0;pointer-events:none}
-#aim{position:absolute;left:50%;top:50%;--g:8px;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009,
- calc(var(--g)*-1) 0 0 -.5px #fff,calc(var(--g)*-1 - 2px) 0 0 -.5px #fff,calc(var(--g)*-1 - 4px) 0 0 -.5px #fff,var(--g) 0 0 -.5px #fff,calc(var(--g) + 2px) 0 0 -.5px #fff,calc(var(--g) + 4px) 0 0 -.5px #fff,
- 0 calc(var(--g)*-1) 0 -.5px #fff,0 calc(var(--g)*-1 - 2px) 0 -.5px #fff,0 calc(var(--g)*-1 - 4px) 0 -.5px #fff,0 var(--g) 0 -.5px #fff,0 calc(var(--g) + 2px) 0 -.5px #fff,0 calc(var(--g) + 4px) 0 -.5px #fff;filter:drop-shadow(0 0 1px #000a)}
-#aim::before,#aim::after{content:"";position:absolute;left:-13px;top:.5px;width:30px;height:3px;opacity:0;background:linear-gradient(90deg,#fff 32%,transparent 32% 68%,#fff 68%)}
-#aim::before{transform:rotate(45deg)}#aim::after{transform:rotate(-45deg)}#aim.hit::before,#aim.hit::after{opacity:1}#aim.hit.crit::before,#aim.hit.crit::after{background:linear-gradient(90deg,#ffd44a 32%,transparent 32% 68%,#ffd44a 68%)}
-#comp{position:absolute;left:0;right:0;margin:auto;top:10px;width:320px;height:26px}
-#nums .sd{color:#6fd6ff}
-#end.gold h2{font-size:44px;color:#d98a00}#end:not([hidden])>div{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#end>div{animation:none!important}}
-#stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;background:#0c3f5277;pointer-events:none}
-#stick i{position:absolute;left:27px;top:27px;width:46px;height:46px;border-radius:50%;background:#fff}
-#pads{position:absolute;right:16px;bottom:104px;display:grid;grid-template-columns:auto auto auto;gap:8px;place-items:center}
-#pads button{width:64px;height:64px;font-size:14px;border-radius:50%;padding:0;touch-action:none;background:var(--dark);color:#fff}
-#pads #jump{grid-column:1/3;justify-self:end}#pads #fire{width:88px;height:88px;background:var(--hot);font-size:17px}
-@media(max-width:600px){#map{width:104px;height:104px}#tools{top:124px}#self{width:200px}#toast{top:30%;max-width:calc(100% - 32px)}}
-#take{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap}
-@media(max-width:600px){#pads{bottom:140px}#self{width:calc(100% - 32px)}#take{left:0;transform:none}#toast{top:40%}#dir{top:84px!important}#feed{top:134px!important}#start{bottom:330px}}
-@media(max-height:500px) and (orientation:landscape){
- #map{left:12px;right:auto;top:10px;width:96px;height:96px}
- #stat{left:118px;top:10px;padding:5px 12px;font-size:13px}#stat b{font-size:19px}
- #dir{left:118px!important;right:auto;margin:0;top:62px!important;padding:3px 10px;font-size:14px}
- #feed{left:12px;top:112px!important;font-size:13px;max-width:38%}
- #tools{top:10px;display:flex;gap:6px}#tools button{padding:0 10px;font-size:13px}
- #comp{display:none}
- #self{width:270px;bottom:8px;padding:6px 10px;gap:4px}#gun{font-size:14px}#self div.bar{height:9px}.hb{font-size:14px}
- #pads{right:14px;bottom:12px}#pads button{width:58px;height:58px;font-size:13px}#pads #fire{width:82px;height:82px}
- #toast{top:20%;font-size:18px;padding:5px 12px;max-width:44%}#start{bottom:96px}
- #end div{padding:12px 24px}#end h2,#end.gold h2{font-size:26px}#end ol{margin:6px 0;font-size:14px}
- #card{width:min(680px,100%);padding:16px 22px;gap:9px;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}#card h1{font-size:34px}#card .small{grid-column:1/-1}#card #colors button{min-height:38px}
+.chk{display:flex;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;accent-color:var(--hot);flex:none}
+@media(max-width:760px){#comp{display:none}}
+@media(max-width:600px){
+ #map{width:96px;height:96px}#stat{left:calc(118px + var(--L));gap:10px;padding:5px 10px}#stat b{font-size:17px}#dir{left:calc(118px + var(--L));top:calc(50px + var(--T));font-size:14px}
+ #tools{flex-direction:column}#feed{top:calc(168px + var(--T));font-size:13px}#toast{top:27%;max-width:calc(100% - 90px);font-size:18px}
+ #fire{--y:176px;--x:70px}#jump{--y:196px;--x:8px}#duck{--y:134px;--x:14px}#zoom{--y:266px;--x:18px}#rel{--y:140px;--x:160px}#pads #fire2{bottom:calc(324px + var(--B))}
+ #stick{bottom:calc(166px + var(--B));left:calc(88px + var(--L))}#start{bottom:calc(340px + var(--B))}#take{left:auto;right:14px;top:50%}
+ #card{margin:auto auto 0;padding:16px 20px;gap:10px;border-radius:22px;box-shadow:0 6px 0 var(--deep)}#card h1{font-size:36px}
 }
-.ic{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.ic .f{fill:currentColor;stroke:none}.gi{width:52px;height:22px;display:block;fill:currentColor;pointer-events:none}
-#pads .ic{width:34px;height:34px}#pads #fire .ic{width:46px;height:46px}#pads button.on{background:#ffce3d;color:#10242d}
-#tools button{width:44px;padding:0}#tools #code.t{width:auto;padding:0 12px;display:flex;gap:8px;align-items:center}
-#stat span{display:flex;align-items:center;gap:5px}#stat .ic{width:20px;height:20px}
-#take{display:flex;gap:8px;align-items:center;min-height:50px;background:var(--r,#ffce3d)}#take .gi{width:66px;height:28px}
+@media(max-height:500px) and (orientation:landscape){
+ #map{width:96px;height:96px;left:calc(10px + var(--L));top:calc(8px + var(--T))}#stat{left:calc(116px + var(--L));top:calc(8px + var(--T))}#stat b{font-size:17px}#dir{left:calc(116px + var(--L));top:calc(46px + var(--T));font-size:14px}
+ #tools{top:calc(8px + var(--T))}#tools button{width:40px;min-height:40px}#feed{top:calc(54px + var(--T));font-size:13px}#comp{display:none}
+ #self{width:236px;bottom:calc(8px + var(--B));gap:3px}#slots button{height:38px}#slots .gi{width:50px;height:21px}#slots b{font-size:18px}.hb{font-size:14px;grid-template-columns:1fr 28px}.bar{height:7px}.hb:nth-child(2) .bar{height:10px}
+ #toast{top:17%;font-size:17px;padding:5px 12px;max-width:44%}#start{bottom:calc(110px + var(--B))}#kill{top:60%;font-size:18px}#take{min-height:46px;top:52%}
+ #end div{padding:12px 24px}#end h2,#end.gold h2{font-size:26px}#end ol{margin:6px 0;font-size:14px}
+ #card{width:min(470px,62%);padding:14px 18px;gap:8px;margin-left:0}#card h1{font-size:30px}#card #lead{display:none}#card label{grid-template-columns:auto 1fr;align-items:center;gap:10px}#card #colors button{min-height:32px}#card .main{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<canvas id="cv" aria-label="Speelveld"></canvas><div id="flash"></div><div id="stick" hidden><i></i></div>
+<canvas id="cv" aria-label="Speelveld"></canvas><div id="flash"></div><div id="stick" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" color="#fff" aria-hidden="true"><path d="M5 12l7-7 7 7M5 20l7-7 7 7"/></svg><i></i></div>
 <div id="hud" hidden>
+  <canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
   <div id="stat" class="box"><span><b id="alive"></b><i data-i="man" role="img" aria-label="over"></i></span><span><b id="kills"></b><i data-i="skull" role="img" aria-label="uitgeschakeld"></i></span><span><b id="zone"></b><i id="zt" role="img"></i></span></div>
-  <ol id="feed"></ol><canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
+  <div id="dir" class="box" hidden><svg width="22" height="22" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
   <div id="tools"><button id="code" aria-label="Vrienden uitnodigen" title="Vrienden uitnodigen"></button><claude-share></claude-share><button id="full" data-i="full" aria-label="Volledig scherm" title="Volledig scherm" hidden></button><button id="gear" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="out" data-i="out" aria-label="Stoppen" title="Stoppen"></button></div>
-  <div id="toast" class="box big" role="status"></div>
+  <ol id="feed"></ol><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas>
+  <div id="scope" hidden></div><div id="hurt"></div><div id="nums"></div><div id="foe" hidden><i></i><i></i></div><div id="ring" hidden></div><div id="aim" hidden></div>
+  <div id="toast" class="box big" role="status"></div><div id="kill" role="status" hidden></div>
   <button id="start" class="main">Start het potje</button>
-  <div id="self" class="box"><button id="take" hidden></button><div class="hb"><b id="sn"></b><div class="bar"><i id="sh"></i></div></div><div class="hb"><b id="hn"></b><div class="bar"><i id="hp"></i></div></div><div id="gun" title="Wissel van wapen"><span id="gn"></span><span id="am"></span><span id="g2" hidden></span></div></div>
-  <div id="scope" hidden></div><div id="nums"></div><div id="fps" class="box" hidden></div><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas><div id="aim" hidden></div><div id="dir" class="box" hidden><svg width="24" height="24" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
-  <div id="pads" hidden><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
+  <div id="self"><div class="hb"><div class="bar"><i id="sh"></i></div><b id="sn"></b></div><div class="hb"><div class="bar"><i id="hp"></i></div><b id="hn"></b></div><div id="slots"><button id="s0"></button><button id="s1"></button></div></div>
+  <button id="take" hidden></button><div id="fps" class="box" hidden></div>
+  <div id="pads" hidden><button id="fire2" data-i="fire" aria-label="Schieten met links" title="Schieten met links"></button><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
   <div id="end" hidden><div><h2 id="win"></h2><ol id="rank"></ol><p id="next"></p></div></div>
 </div>
 <div id="menu"><div id="card">
   <h1>Stormeiland</h1>
-  <p>Zoek een wapen, blijf voor op de storm en houd als laatste stand.</p>
+  <p id="lead">Zoek een wapen, blijf voor op de storm en houd als laatste stand.</p>
   <label>Je naam<input id="name" maxlength="14" autocomplete="off" placeholder="Speler"></label>
   <div id="colors" role="group" aria-label="Kleur van je pet"></div>
   <button class="main" id="make">Kamer maken</button>
@@ -131,11 +146,14 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <div class="row two"><button id="solo">Oefenen tegen bots</button><button id="gear2">Instellingen</button></div>
   <p id="tot"></p>
   <p id="msg" role="status"></p>
-  <p class="small">Computer: WASD lopen, Shift sprinten, C bukken of sliden, spatie springen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, E pakken, R herladen, Esc muis vrij. Telefoon: links slepen om te lopen, ver slepen om te sprinten, rechts slepen om te kijken.</p>
+  <details class="small"><summary>Hoe werkt het?</summary><p>Telefoon: sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Je springt vanzelf op kisten.</p><p>Computer: WASD lopen, Shift sprinten, C bukken of sliden, spatie springen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, E pakken, R herladen, Esc muis vrij.</p></details>
 </div></div>
 <div id="sets" hidden><div role="dialog" aria-label="Instellingen"><h2>Instellingen</h2>
   <label>Gevoeligheid van kijken<input id="sm" type="range" min=".3" max="2.5" step=".1"></label>
   <label>Geluid<input id="sv" type="range" min="0" max="1" step=".05"></label>
+  <label class="chk"><input id="sa" type="checkbox">Richthulp op telefoon</label>
+  <label class="chk"><input id="st" type="checkbox">Automatisch schieten op telefoon</label>
+  <label>Grootte van de knoppen<input id="sz" type="range" min=".8" max="1.3" step=".05"></label>
   <label>Sterkte van de bots<select id="sb"><option value="0">Makkelijk</option><option value="1">Normaal</option><option value="2">Moeilijk</option></select></label>
   <label>Beeldkwaliteit<select id="sq"><option value="auto">Automatisch</option><option value="hoog">Hoog</option><option value="laag">Laag, voor tragere toestellen</option></select></label>
   <label class="chk"><input id="sf" type="checkbox">Toon beelden per seconde</label>

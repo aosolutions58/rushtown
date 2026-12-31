@@ -8,11 +8,11 @@ Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en ho
 |---|---|---|
 | Lopen | WASD of pijltjes | Links slepen |
 | Rondkijken | Muis (klik eerst in het spel) | Rechts slepen |
-| Schieten | Linkermuisknop | Schiet |
+| Schieten | Linkermuisknop | Rode knop, links of rechts |
 | Inzoomen | Rechtermuisknop | Zoom |
-| Springen | Spatie | Spring |
-| Sprinten | Shift | Links ver slepen |
-| Bukken, of sliden tijdens sprinten | C | Buk |
+| Springen | Spatie | Springknop, en vanzelf op kisten |
+| Sprinten | Shift | Links ver omhoog slepen, loslaten = blijven rennen |
+| Bukken, of sliden tijdens sprinten | C | Bukknop |
 | Wapen wisselen | Q, 1/2 of muiswiel | Tik op je wapen |
 | Wapen pakken of kist openen | E | Pak / Open kist |
 | Herladen | R | Laad |
