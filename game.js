@@ -1,4 +1,4 @@
-// Stormeiland: een battle royale in de browser. Spelregels, bots, besturing en 3D-weergave.
+// Rushtown: een battle royale in de browser. Spelregels, bots, besturing en 3D-weergave.
 if(!window.THREE)document.getElementById("msg").textContent="De 3D-weergave kon niet laden. Controleer je internet en open de pagina opnieuw.";
 else{
 const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
@@ -220,7 +220,7 @@ function step(dt,host){
       if(b.h<0||solid(b.x,b.y,2,b.h)){impact(b,b.h<2?'#c9a86a':'#fff0cf');return false}
       for(const id of ids){const p=G.p[id];if(id===b.o||p.hp<=0)continue;if(b.h<p.h||b.h>p.h+tall(p)+4||hyp(p.x-b.x,p.y-b.y)>R)continue;const hd=b.h>p.h+tall(p)-24;
         const dm=GUN[b.w].d*(hd?HEAD:1)*(b.o[0]==='~'?HARD[set.b].d*(id[0]==='~'?.42:1):1);impact(b,p.sh>0?'#5fd0ff':'#ffd25a',1);p.hitT=.1;if(id===me)hitBy(b);if(b.o===me){hitText(b.x,b.y,p.h+tall(p),dm,hd,p.sh>0);hitFeel(p,dm,hd,id)}// De schutter heeft gelijk: een gast meldt zijn eigen treffers, de host rekent alleen die van zichzelf en de bots.
-        if(host){if(b.o===me||b.o[0]==='~')hurt(p,id,dm,b.o)}else if(b.o===me){const l=hits[hits.length-1];if(l&&l[1]===id&&l[3]===G.t)l[2]+=dm;else hits.push([++hitN,id,dm,G.t]);if(hits.length>9)hits.shift()}return false}}
+        if(host){if(b.o===me||b.o[0]==='~')hurt(p,id,dm,b.o)}else if(b.o===me){const l=hits[hits.length-1];if(l&&l[1]===id&&l[3]===G.t)l[2]+=dm;else hits.push([++hitN,id,dm,G.t]);if(hits.length>20)hits.shift()}return false}}
     return true});
   if(host&&G.ph===1){
     const live=ids.filter(i=>G.p[i].hp>0),hum=ids.filter(i=>i[0]!=='~');
@@ -264,7 +264,7 @@ function net(now){
   who={};const act=[];
   for(const p of all){const d=p.sameTab?{...p.presence,vis:!document.hidden,rdy:ready,j:joinedAt}:p.presence;
     if(typeof d.n!=='string')continue;
-    who[p.peer]={n:d.n.slice(0,14)||'Speler',c:clamp(num(d.c)|0,0,7),ix:clamp(num(d.ix),-1,1),iy:clamp(num(d.iy),-1,1),a:num(d.a),f:d.f?1:0,g:num(d.g),r:num(d.r),b:clamp(num(d.b),-1.6,1.6),u:num(d.u),q:num(d.q),sp:d.sp?1:0,cr:d.cr?1:0,z:d.z?1:0,hs:Array.isArray(d.hs)?d.hs.slice(-9).filter(Array.isArray).map(h=>[num(h[0]),String(h[1]),clamp(num(h[2]),0,200)]):[]};
+    who[p.peer]={n:d.n.slice(0,14)||'Speler',c:clamp(num(d.c)|0,0,7),ix:clamp(num(d.ix),-1,1),iy:clamp(num(d.iy),-1,1),a:num(d.a),f:d.f?1:0,g:num(d.g),r:num(d.r),b:clamp(num(d.b),-1.6,1.6),u:num(d.u),q:num(d.q),sp:d.sp?1:0,cr:d.cr?1:0,z:d.z?1:0,hs:Array.isArray(d.hs)?d.hs.slice(-20).filter(Array.isArray).map(h=>[num(h[0]),String(h[1]),clamp(num(h[2]),0,200)]):[]};
     if(d.rdy)act.push({id:p.peer,j:+d.j||0,vis:!!d.vis,st:d.st})}
   const ok=act.filter(a=>!(a.id in bad&&bad[a.id]===a.st)),pool=ok.some(a=>a.vis)?ok.filter(a=>a.vis):ok;
   pool.sort((a,b)=>a.j-b.j||(a.id<b.id?-1:1));const h=pool[0];
@@ -831,7 +831,7 @@ addEventListener('fullscreenchange',()=>{$('full').hidden=!!document.fullscreenE
 const stat=()=>$('tot').textContent=tot.n?`${tot.n} ${tot.n===1?'potje':'potjes'}, ${tot.w} gewonnen, ${tot.k} uitgeschakeld`:'';stat();
 const linkTo=()=>location.href.split('#')[0]+'#kamer-'+code.toLowerCase();
 $('code').onclick=async e=>{e.target.blur();const now=()=>performance.now();
-  if(!inClaude&&touch&&navigator.share){try{await navigator.share({title:'Stormeiland',text:'Speel mee op Stormeiland!',url:linkTo()});return}catch(x){if(x.name==='AbortError')return}}
+  if(!inClaude&&touch&&navigator.share){try{await navigator.share({title:'Rushtown',text:'Speel mee in Rushtown!',url:linkTo()});return}catch(x){if(x.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(inClaude?code:linkTo());toast(inClaude?'Code gekopieerd':'Link gekopieerd, stuur hem naar je vrienden',now())}catch{toast('Kamercode: '+code,now(),6000)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({code,n:$('name').value,j:$('join').value}));
 const boot=d=>{if(d?.n)$('name').value=d.n;const h=/^#kamer-([a-z]{4})$/.exec(location.hash);$('join').value=d?.j||(h?h[1].toUpperCase():'');if(h&&!inClaude){$('make').textContent='Meedoen met kamer '+h[1].toUpperCase();$('make').onclick=()=>enter(h[1].toUpperCase())}if(d?.code)enter(d.code)};

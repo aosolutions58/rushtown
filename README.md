@@ -1,4 +1,4 @@
-# Stormeiland
+# Rushtown
 
 Een 3D battle royale in je browser. Zoek een wapen, blijf voor op de storm en houd als laatste stand. Speel met maximaal 8 vrienden via een link; bots vullen het potje aan tot 10.
 

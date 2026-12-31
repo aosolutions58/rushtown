@@ -1,4 +1,4 @@
-// Online verbinding van Stormeiland.
+// Online verbinding van Rushtown.
 // Supabase Realtime brengt spelers met elkaar in contact. Daarna praten ze rechtstreeks (WebRTC).
 // Lukt dat niet tussen twee spelers, dan loopt hun verkeer op een laag tempo via Supabase.
 // De sleutel hieronder is een publieke sleutel en hoort in de pagina te staan. Het project heeft geen tabellen.
