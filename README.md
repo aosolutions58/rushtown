@@ -23,7 +23,7 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 | Granaat gooien, vasthouden laat de lont al branden | G | Granaatknop |
 | Mes | V | Mesknop, verschijnt vlak bij een tegenstander |
 
-**Trucs**: muursprong (in de lucht tegen een hoge muur nog eens springen), duiken (bukken in de lucht), slide afbreken (nog eens bukken). Elk wapen heeft een eigen gewicht en een milde terugslag die pas bij lang doorschieten telt.
+**Trucs**: duiken (bukken in de lucht), slide afbreken (nog eens bukken). Elk wapen heeft een eigen gewicht en een milde terugslag die pas bij lang doorschieten telt.
 
 **Oefenbaan**: op tijd rennen, sliden, springen en 9 doelen raken. Elk gemist doel kost 2 seconden. Je beste tijd blijft op je apparaat staan en je kunt vrienden uitdagen met een link.
 
