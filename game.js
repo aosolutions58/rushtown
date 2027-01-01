@@ -8,9 +8,9 @@ const BOTS=['Kees','Mila','Sjors','Fenna','Joop','Truus','Daan','Noor','Guus'];
 const TALL=88,GUNH=60,CRATE=56,STEP=26,ISLE=1700,R=24,MAX=8,FILL=10,PAUSE=27,SHOW=4.5;
 // Teamgevecht: punten om te winnen, langste duur, wachttijd na uitschakelen, plek en straal van de pleinen.
 // WIN: zoveel rondes wint het teamgevecht. RLIM: hoe lang een ronde hooguit duurt. LANE: de drie banen naar de overkant.
-const WIN=4,RLIM=100,LIM=300,BACK=3,LANE=[[0,-620],[0,40],[0,660]],HOME=[[-1000,0],[1000,0]];
+const WIN=4,RLIM=100,LIM=300,BACK=3;let LANE,HOME,FLAG;
 // Verover de vlag: vlagplekken, vlaggen om te winnen, wachttijd na uitschakelen, aftellen voor elk potje.
-const FLAG=[[-960,0],[960,0]],CAPS=3,BACK2=5,LEAD=3.6;
+const CAPS=3,BACK2=5,LEAD=3.6;
 // schade, tijd tussen schoten, magazijn, herladen, snelheid, levensduur, spreiding, kogels. Voor spelers: far = bereik, full = tot hier volle schade, sp = spreiding.
 const GUN=[{n:'Pistool',d:15,r:.22,m:12,l:1.1,v:2200,t:.3,s:.03,b:1,L:26,far:1300,full:500,sp:.011,g:1.08,q:.06,sw:.2},{n:'Ratelaar',d:10,r:.095,m:30,l:1.6,v:2500,t:.32,s:.05,b:1,L:32,far:1900,full:800,sp:.017,g:1,q:.13,sw:.3},
   {n:'Hagelgeweer',d:11,r:.64,m:6,l:1.8,v:2000,t:.19,s:.02,b:7,L:34,far:620,full:260,sp:.016,g:.97,q:.12,sw:.34},{n:'Langeloop',d:70,r:1.1,m:5,l:2.1,v:4500,t:.4,s:.004,b:1,L:46,far:2900,full:2900,sp:.0008,g:.92,q:.2,sw:.42}],HEAD=1.6,FAST=11000,range=w=>GUN[w].far,isBot=id=>id[0]==='~',fall=(w,d)=>{const g=GUN[w];return d<g.full?1:mix(1,.55,Math.min(1,(d-g.full)/(g.far-g.full)))};
@@ -35,31 +35,38 @@ const wrap=d=>{d%=TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 // Drie lange, brede banen tussen twee teamkanten, met ruime doorgangen. Links en rechts zijn gelijk, dus eerlijk.
 // Plattegrond, een teken is 80 bij 80. # gebouw, P verhoging, <>^v trap omhoog, A poort, T tunnel, o O kisten, b tonnen,
 // - | laag muurtje, m kraam, f fontein, g gras, s struik, t palm, c kist met buit.
-const STAD=`##############################
-#gtg..###...PPccPP...###..gtg#
-#gs...###..>PPPPPP<..###...sg#
-#.......#............#.......#
-#....b..#.o........o.#..b....#
-#.......#...#....#...#.......#
-#...........#....#...........#
-#...####....##TT##....####...#
-##..####....##TT##....####..##
-#...####....##TT##....####...#
-#........#..........#........#
-#....#.O...O......O...O.#....#
-#c...#.......>PP<.......#...c#
-#....#.O...#......#...O.#....#
-#.........#........#.........#
-#...####....######....####...#
-#..#####....######....#####..#
-#...####....######....####...#
-#...........#....#...........#
-#......#..m.#....#.m..#......#
-#....b##......##......##b....#
-#.....##..O........O..##.....#
-#gs...##......oo......##...sg#
-#gtg..##..c..gttg..c..##..gtg#
-##############################`.split('\n'),BAAN=`##############################
+// Stad heeft drie routes: Long (noord, lang en open, met aan elke kant een hoge plek), Midden (kisten en hoekjes) en Short (zuid, smalle overdekte gangen).
+const STAD=`######################################
+#g.>PcPP......b........b......PPcP<.g#
+#..#PPPP......................PPPP#..#
+#......^..O................O..^......#
+#..#####.........b..b.........#####..#
+#..#####...-..............-...#####..#
+#..#####...####...##...####...#####..#
+#..#####...####...##...####...#####..#
+#...####...####...##...####...####...#
+#...####...####...##...####...####...#
+#........#...o....##....o...#........#
+#.....b..#........##........#..b.....#
+#...#....#.......o##o.......#....#...#
+#...#...O....##........##....O...#...#
+#...#........##..PPPP..##........#...#
+#...#..o........>PPPP<........o..#...#
+#...#....#...-...PPPP...-...#....#...#
+#...#....#........OO........#....#...#
+#........#...O..........O...#........#
+#......b.....#....mm....#.....b......#
+#...#####TT#####TT##TT#####TT#####...#
+#...#cTTTTT#TTT#TTTTTT#TTT#TTTTTc#...#
+#...#TTTTTT#TTTTTT##TTTTTT#TTTTTT#...#
+#....TTT#TT#TTTTTT##TTTTTT#TT#TTT....#
+#....TTT#TTTTT##TTTTTT##TTTTT#TTT....#
+#...#####TTTTT##TTTTTT##TTTTT#####...#
+#...##TTTTT###TTTT##TTTT###TTTTT##...#
+#....TTTTT#TTTTTTT##TTTTTTT#TTTTT....#
+#....TTTTTTTTT#TTTTTTTT#TTTTTTTTT....#
+#gg.#####TTcT##TTTTTTTT##TcTT#####.gg#
+######################################`.split('\n'),BAAN=`##############################
 ##############################
 ##############################
 #...S...o...|...H...O..H.....#
@@ -107,12 +114,14 @@ const STAD=`##############################
 #..c..>PPP<.K....K.>PPP<..c..#
 #.....#####.K.oo.K.#####.....#
 #..o..#####..c..c..#####..o..#
-##############################`.split('\n'),PORT=1e6,COURSE=2e6,DUMMY=[[11,4],[18,3],[27,4],[27,11],[19.5,11],[9,13],[2,13],[9,20],[20,19]],CELL=80,TC=30,TR=25,tx0=c=>(c-14.5)*CELL,ty0=r=>(r-12)*CELL,cellAt=(x,y)=>TOWN[Math.floor(y/CELL+12.5)]?.[Math.floor(x/CELL+15)]||'';
+##############################`.split('\n'),PORT=1e6,COURSE=2e6,DUMMY=[[11,4],[18,3],[27,4],[27,11],[19.5,11],[9,13],[2,13],[9,20],[20,19]],CELL=80,tx0=c=>(c-(TC-1)/2)*CELL,ty0=r=>(r-(TR-1)/2)*CELL,cellAt=(x,y)=>TOWN[Math.floor(y/CELL+TR/2)]?.[Math.floor(x/CELL+TC/2)]||'';
 const rampH=(o,x,y)=>clamp(((x-o[0])*o[2]+(y-o[1])*o[3])/CELL+.5,0,1)*CRATE+(o[4]||0);
-let M=null,TOWN=STAD;
+// TC, TR: maat van de kaart in vakken. EIL: hoeveel groter het eiland eromheen is. LANE: de drie routes (Long, Midden, Short).
+let M=null,TOWN=STAD,TC=38,TR=31,EIL=1.28;
 // Oefenbaan: S start, E eind, H en = balk waar je onderdoor slidet, W hoge muur (via de kisten ernaast).
 function island(seed){
-  const oef=seed>=COURSE;hv=!oef&&seed>=PORT;TOWN=oef?BAAN:hv?HAVEN:STAD;
+  const oef=seed>=COURSE,hv=!oef&&seed>=PORT;TOWN=oef?BAAN:hv?HAVEN:STAD;TC=TOWN[0].length;TR=TOWN.length;EIL=TC>30?1.28:1;
+  {const X=TC*40;HOME=[[200-X,0],[X-200,0]];FLAG=[[240-X,0],[X-240,0]];LANE=TC>30?[[0,-960],[0,80],[0,720]]:[[0,-620],[0,40],[0,660]]}
   let s=seed|0;const q=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   // vak: x, y, halve breedte, halve diepte, bovenkant, onderkant, soort
   // Haven: ~ water, C en K container (ligt en staat), D twee op elkaar, Q bovendek, u kist op het dek.
@@ -136,16 +145,16 @@ function island(seed){
   for(let i=spots.length;i>1;){const j=Math.floor(q()*i--);[spots[i],spots[j]]=[spots[j],spots[i]]}
   for(const p of spots){if(m.loot.length>=16)break;if(m.loot.every(l=>hyp(l[0]-p[0],l[1]-p[1])>330)){m.loot.push(p);m.kinds+='ha'[Math.floor(q()*2)]}}
   // buiten de muren: alleen voor het oog
-  for(let i=0,n=0;i<400&&n<56;i++){const a=q()*TAU,d=900+q()*660,x=Math.cos(a)*d,y=Math.sin(a)*d;if(Math.abs(x)<1270&&Math.abs(y)<1070||hv&&y<-820||(hv?hyp(x+183,y-1388)<430||hyp(x,y-1640)<330:hyp(x-183,y+1388)<340||hyp(x,y+1640)<270)||[...m.tree,...m.rock].some(o=>hyp(o[0]-x,o[1]-y)<110))continue;n++;if(n%4)m.tree.push([x,y,15,56+q()*24,d>1330?1:0]);else m.rock.push([x,y,26+q()*30])}
+  for(let i=0,n=0;i<400&&n<56;i++){const a=q()*TAU,d=(900+q()*660)*EIL,x=Math.cos(a)*d,y=Math.sin(a)*d;if(Math.abs(x)<TC*40+70&&Math.abs(y)<TR*40+70||hv&&y<-820||(hv?hyp(x+183,y-1388)<430||hyp(x,y-1640)<330:hyp(x-183*EIL,y+1388*EIL)<340||hyp(x,y+1640*EIL)<270)||[...m.tree,...m.rock].some(o=>hyp(o[0]-x,o[1]-y)<110))continue;n++;if(n%4)m.tree.push([x,y,15,56+q()*24,d>1330*EIL?1:0]);else m.rock.push([x,y,26+q()*30])}
   // snel opzoeken wat er in de buurt staat
   const HC=120,cells=new Map(),none={b:[],r:[],k:[],t:[]},reg=(L,k,ext)=>{for(const o of L){const[ex,ey]=ext(o);for(let i=Math.floor((o[0]-ex-72)/HC);i<=Math.floor((o[0]+ex+72)/HC);i++)for(let j=Math.floor((o[1]-ey-72)/HC);j<=Math.floor((o[1]+ey+72)/HC);j++){const id=i*1000+j;let c=cells.get(id);if(!c)cells.set(id,c={b:[],r:[],k:[],t:[]});c[k].push(o)}}};
   reg(m.box,'b',o=>[o[2],o[3]]);reg(m.ramp,'r',()=>[40,40]);reg(m.rock,'k',o=>[o[2],o[2]]);reg(m.tree,'t',o=>[o[2],o[2]]);m.at=(x,y)=>cells.get(Math.floor(x/HC)*1000+Math.floor(y/HC))||none;
   // looproutes voor de bots: een raster met de hoogte van elk punt
   const old=M;M=m;const n=m.nav={w:TC*2,h:TR*2,H:new Float32Array(TC*TR*4).fill(-1),open:[]};
-  for(let j=0;j<n.h;j++)for(let i=0;i<n.w;i++){const x=(i-29.5)*40,y=(j-24.5)*40;let f=0;for(const b of m.at(x,y).b)if(b[6]==='P'&&Math.abs(x-b[0])<b[2]&&Math.abs(y-b[1])<b[3])f=b[4];for(const o of m.at(x,y).r)if(Math.abs(x-o[0])<40&&Math.abs(y-o[1])<40)f=rampH(o,x,y);if(!solid(x,y,19,f+30))n.H[j*n.w+i]=f}
-  flood(n,oef?9*n.w+4:24*n.w+29);n.open=[...n.Q.slice(0,n.qn)].map(i=>[(i%n.w-29.5)*40,(Math.floor(i/n.w)-24.5)*40,n.H[i]]);M=old;
+  for(let j=0;j<n.h;j++)for(let i=0;i<n.w;i++){const x=(i-TC+.5)*40,y=(j-TR+.5)*40;let f=0;for(const b of m.at(x,y).b)if(b[6]==='P'&&Math.abs(x-b[0])<b[2]&&Math.abs(y-b[1])<b[3])f=b[4];for(const o of m.at(x,y).r)if(Math.abs(x-o[0])<40&&Math.abs(y-o[1])<40)f=rampH(o,x,y);if(!solid(x,y,19,f+30))n.H[j*n.w+i]=f}
+  flood(n,oef?9*n.w+4:TR*n.w+5);n.open=[...n.Q.slice(0,n.qn)].map(i=>[(i%n.w-TC+.5)*40,(Math.floor(i/n.w)-TR+.5)*40,n.H[i]]);M=old;
   // stormkringen: van klein naar groot, zodat elke kring in de vorige past
-  let c=n.open[Math.floor(q()*n.open.length)],rr=0;for(let i=STORM.length;i--;){if(rr){const a=q()*TAU,d=Math.sqrt(q())*(STORM[i][2]-rr)*.62;c=[c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d]}m.z.unshift([c[0],c[1]]);rr=STORM[i][2]}
+  let c=n.open[Math.floor(q()*n.open.length)],rr=0;for(let i=STORM.length;i--;){if(rr){const a=q()*TAU,d=Math.sqrt(q())*(STORM[i][2]-rr)*EIL*.62;c=[c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d]}m.z.unshift([c[0],c[1]]);rr=STORM[i][2]}
   return m;
 }
 const rnd0=q=>q()*2-1;
@@ -154,16 +163,16 @@ function flood(n,from,to=-1){n.Q??=new Int16Array(n.w*n.h);n.P??=new Int16Array(
   n.qn=b;return P}
 const NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Volgende punt op de kortste weg, zo ver vooruit als er vrij te lopen is.
-function route(p,x,y){const n=M.nav,id=(x,y)=>{const i=clamp(Math.floor(x/40+30),0,n.w-1),j=clamp(Math.floor(y/40+25),0,n.h-1);let b=-1,bd=1e9;for(let e=-1;e<2;e++)for(let d=-1;d<2;d++){const k=(j+e)*n.w+i+d;if(i+d<0||i+d>=n.w||!(n.H[k]>=0))continue;const l=hyp((i+d-29.5)*40-x,(j+e-24.5)*40-y);if(l<bd)bd=l,b=k}return b},pt=i=>[(i%n.w-29.5)*40,(Math.floor(i/n.w)-24.5)*40];
+function route(p,x,y){const n=M.nav,id=(x,y)=>{const i=clamp(Math.floor(x/40+TC),0,n.w-1),j=clamp(Math.floor(y/40+TR),0,n.h-1);let b=-1,bd=1e9;for(let e=-1;e<2;e++)for(let d=-1;d<2;d++){const k=(j+e)*n.w+i+d;if(i+d<0||i+d>=n.w||!(n.H[k]>=0))continue;const l=hyp((i+d-TC+.5)*40-x,(j+e-TR+.5)*40-y);if(l<bd)bd=l,b=k}return b},pt=i=>[(i%n.w-TC+.5)*40,(Math.floor(i/n.w)-TR+.5)*40];
   const a=id(p.x,p.y),b=id(x,y);if(a<0||b<0||a===b)return[x,y];const P=flood(n,a,b);if(P[b]<0)return[x,y];const L=[];for(let i=b;i!==a&&L.length<300;i=P[i])L.push(i);L.reverse();
-  let best=pt(L[0]);for(let i=1;i<Math.min(L.length,12);i++){const t=pt(L[i]),d=hyp(t[0]-p.x,t[1]-p.y),m=Math.ceil(d/16);let ok=true,h=n.H[a];for(let k=1;k<=m&&ok;k++){const u=mix(p.x,t[0],k/m),v=mix(p.y,t[1],k/m),g=n.H[Math.floor(v/40+25)*n.w+Math.floor(u/40+30)];if(!(g>=0)||g-h>30||solid(u,v,20,g+30))ok=false;h=g}if(ok)best=t;else break}
+  let best=pt(L[0]);for(let i=1;i<Math.min(L.length,12);i++){const t=pt(L[i]),d=hyp(t[0]-p.x,t[1]-p.y),m=Math.ceil(d/16);let ok=true,h=n.H[a];for(let k=1;k<=m&&ok;k++){const u=mix(p.x,t[0],k/m),v=mix(p.y,t[1],k/m),g=n.H[Math.floor(v/40+TR)*n.w+Math.floor(u/40+TC)];if(!(g>=0)||g-h>30||solid(u,v,20,g+30))ok=false;h=g}if(ok)best=t;else break}
   return best}
 const foes=(a,b)=>!G.m||G.p[a]?.tm!==G.p[b]?.tm;
 const CALM={x:0,y:0,r:9e3,nx:0,ny:0,nr:9e3,left:99,mv:0,d:0};
 function storm(t){t=Math.max(0,t);
   if(G?.m)return CALM;
-  let c=[0,0],r=1800;
-  for(let i=0;i<4;i++){const[w,s,to,d]=STORM[i],n=M.z[i],o={nx:n[0],ny:n[1],nr:to,d};
+  let c=[0,0],r=1800*EIL;
+  for(let i=0;i<4;i++){const[w,s,to0,d]=STORM[i],to=to0*EIL,n=M.z[i],o={nx:n[0],ny:n[1],nr:to,d};
     if(t<w)return{x:c[0],y:c[1],r,left:w-t,mv:0,...o};t-=w;
     if(t<s){const k=t/s;return{x:mix(c[0],n[0],k),y:mix(c[1],n[1],k),r:mix(r,to,k),left:s-t,mv:1,...o}}
     t-=s;c=n;r=to}
@@ -191,7 +200,7 @@ function push(p){
     if(d>=R)continue;if(d>0){p.x=cx+dx/d*R;p.y=cy+dy/d*R}else{const W=[[b[0]-b[2]-R,p.y],[b[0]+b[2]+R,p.y],[p.x,b[1]-b[3]-R],[p.x,b[1]+b[3]+R]].sort((u,v)=>hyp(u[0]-p.x,u[1]-p.y)-hyp(v[0]-p.x,v[1]-p.y)),t=W.find(w=>!solid(w[0],w[1],R-3,p.h+30))||W[0];p.x=t[0];p.y=t[1]}}
   for(const o of c.r){const cx=clamp(p.x,o[0]-40,o[0]+40),cy=clamp(p.y,o[1]-40,o[1]+40),dx=p.x-cx,dy=p.y-cy,d=hyp(dx,dy);if(d>=R||d===0||p.h>=rampH(o,cx,cy)-STEP)continue;p.x=cx+dx/d*R;p.y=cy+dy/d*R}
   for(const L of[c.k,c.t])for(const o of L){if(L===c.k&&p.h>=rtop(o)-STEP)continue;const dx=p.x-o[0],dy=p.y-o[1],d=hyp(dx,dy)||1,m=o[2]+R;if(d<m){p.x=o[0]+dx/d*m;p.y=o[1]+dy/d*m}}
-  p.x=clamp(p.x,-1120+R,1120-R);p.y=clamp(p.y,-920+R,920-R)
+  p.x=clamp(p.x,80-TC*40+R,TC*40-80-R);p.y=clamp(p.y,80-TR*40+R,TR*40-80-R)
 }
 function sight(a,b){const d=hyp(b.x-a.x,b.y-a.y),n=Math.ceil(d/26);for(let i=1;i<n;i++)if(solid(mix(a.x,b.x,i/n),mix(a.y,b.y,i/n),2,mix(a.h+62,b.h+(b.cr?34:60),i/n)))return false;return true}
 const inHouse=p=>M.house.findIndex(h=>Math.abs(p.x-h[0])<h[2]&&Math.abs(p.y-h[1])<h[3]);
@@ -275,13 +284,13 @@ const reload=p=>{if(p.hp>0&&p.rl<=0&&p.am<GUN[p.w].m)p.rl=GUN[p.w].l};
 const d1=(p,o)=>o?hyp(o.x-p.x,o.y-p.y):9e9;
 function think(p,id,dt){
   const z=storm(G.t),b=p.bt??={tx:0,ty:0,n:0,side:0,st:0,err:0,re:0};b.n-=dt;b.st-=dt;b.re-=dt;
-  if(b.n<=0){b.n=rnd(.25,.5);const old=b.foe;b.foe='';let bd=[560,720,340,1150][p.w];
+  if(b.n<=0){b.n=rnd(.25,.5);const old=b.foe;b.foe='';let bd=(TC>30?[600,900,420,1700]:[560,720,340,1150])[p.w];
     for(const k in G.p){const o=G.p[k];if(k===id||o.hp<=0||o.iv>0||!foes(id,k))continue;const d=hyp(o.x-p.x,o.y-p.y)*(o.st>=3?.6:1);
       if(hasFlag(k)&&d<900&&sight(p,o)){bd=-1;b.foe=k}else if(d<bd&&(d<150||o.seen>0||inBush(o)<0)&&sight(p,o)){bd=d;b.foe=k}}
     if(b.foe&&b.foe!==old)b.re=skill(G.p[b.foe]).w;
     if(!b.foe&&old&&G.p[old]?.hp>0&&!G.m){b.tx=G.p[old].x;b.ty=G.p[old].y;b.go=2.5}
     // Ziet een maat iemand, dan help je mee.
-    if(!b.foe&&G.m&&Math.random()<.3)for(const k in G.p){const o=G.p[k],f=o.tm===p.tm&&k!==id&&o.hp>0&&o.bt?.foe&&G.p[o.bt.foe];if(f&&f.hp>0&&hyp(o.x-p.x,o.y-p.y)<620&&!Object.values(G.p).some(q=>q!==p&&q.bt?.hlp===o.bt.foe&&q.bt.go>0)){b.hlp=o.bt.foe;b.tx=f.x;b.ty=f.y;b.go=2.5;break}}
+    if(!b.foe&&G.m&&Math.random()<.3)for(const k in G.p){const o=G.p[k],f=o.tm===p.tm&&k!==id&&o.hp>0&&o.bt?.foe&&G.p[o.bt.foe];if(f&&f.hp>0&&hyp(o.x-p.x,o.y-p.y)<620&&(TC<=30||Math.abs(f.y-LANE[b.ln||0][1])<420)&&!Object.values(G.p).some(q=>q!==p&&q.bt?.hlp===o.bt.foe&&q.bt.go>0)){b.hlp=o.bt.foe;b.tx=f.x;b.ty=f.y;b.go=2.5;break}}
     // Zwak of leeg: zoek het dichtste plekje waar de tegenstander je niet ziet.
     {const f=G.p[b.foe];b.cx=(b.cx||0)-.4;if(f&&b.cx<=0&&!(b.cv>0)&&(p.hp+p.sh<50||p.rl>.6)){let bd=430,c=null;for(let i=0;i<46;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)],d=hyp(o[0]-p.x,o[1]-p.y);if(d<bd&&!sight(f,{x:o[0],y:o[1],h:o[2],cr:1}))bd=d,c=o}if(c){b.cv=rnd(2,3.4);b.cx=7;b.tx=c[0];b.ty=c[1];b.go=b.cv;b.hide=c}}}
     b.err=rnd(-.17,.17)*skill(G.p[b.foe]).e;b.side=rnd(-1,1);
@@ -295,14 +304,16 @@ function think(p,id,dt){
       else if(mine.s===1&&(def||dm<650))to(mx,my);
       else if(his.s===1&&!def)to(hx,hy,90);
       else if(def){if(b.go<=0||hyp(b.tx-hb[0],b.ty-hb[1])>330){b.go=rnd(3,7);for(let i=0;i<200;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)],d=hyp(o[0]-hb[0],o[1]-hb[1]);if(d<300&&d>90){b.tx=o[0];b.ty=o[1];break}}}}
-      else{const ln=[0,-560,600][(n+Math.floor(G.t/40))%3],side=Math.sign(hx);if(ln&&his.s===0&&p.x*side<-120)to(0,ln);else to(hx,hy);b.rush=hyp(hx-p.x,hy-p.y)<170?1:0}}
+      else{const ln=[0,LANE[0][1],LANE[2][1]][TC>30&&p.w===3?1:TC>30&&p.w===2?2:(n+Math.floor(G.t/40))%3],side=Math.sign(hx);if(ln&&his.s===0&&p.x*side<-120)to(0,ln);else to(hx,hy);b.rush=hyp(hx-p.x,hy-p.y)<170?1:0}}
     else if(G.m){
       // Ieder zijn eigen baan naar de overkant, daarna op zoek naar wie er nog over is. Zo klontert niemand samen.
       const M8=Object.keys(G.p).filter(k=>isBot(k)&&G.p[k].tm===p.tm),n=M8.indexOf(id),open=M.nav.open,any=f=>{for(let i=0;i<400;i++){const o=open[Math.floor(Math.random()*open.length)];if(f(o)){b.tx=o[0];b.ty=o[1];return 1}}},free=o=>Object.keys(G.p).every(k=>k===id||G.p[k].tm!==p.tm||!G.p[k].bt||hyp((G.p[k].bt.tx||0)-o[0],(G.p[k].bt.ty||0)-o[1])>190);
-      if(b.rn!==G.cp[0]){b.rn=G.cp[0];b.via=1;b.go=0}
-      if(b.go<=0||hyp(b.tx-p.x,b.ty-p.y)<50){const Z=LANE[(n+G.cp[0])%3];
-        if(b.via){b.via=0;b.go=rnd(7,10);any(o=>hyp(o[0]-Z[0],o[1]-Z[1])<330&&free(o))}
-        else{b.go=rnd(5,9);const F=alive(1-p.tm),f=F[Math.floor(Math.random()*F.length)],far=G.t>45?260:520;if(f)any(o=>{const d=hyp(o[0]-f.x,o[1]-f.y);return d<far&&d>90&&free(o)})||any(o=>hyp(o[0]-f.x,o[1]-f.y)<far)}}}
+      if(b.rn!==G.cp[0]){b.rn=G.cp[0];b.via=1;b.go=0;/* op Stad past de route bij het wapen: sniper op Long, shotgun in Short */b.ln=TC>30&&Math.random()<.85&&p.w===3?0:TC>30&&Math.random()<.85&&p.w===2?2:(n+G.cp[0])%3}
+      if(b.go<=0||hyp(b.tx-p.x,b.ty-p.y)<50){const Z=LANE[b.ln],own=-Math.sign(HOME[1^p.tm^(G.sd&1)][0]);
+        if(b.via){b.via=0;b.go=rnd(7,10);if(TC>30)any(o=>Math.abs(o[1]-Z[1])<240&&o[0]*own>60&&o[0]*own<700&&free(o));else any(o=>hyp(o[0]-Z[0],o[1]-Z[1])<330&&free(o))}
+        // Op de grote kaart houdt ieder zijn eigen route vast. Na 26 seconden, of met weinig over, gaan ze zoeken.
+        else if(TC>30&&G.t<26&&alive(1-p.tm).length>1){b.go=rnd(4,8);const hoog=p.w===3&&Math.random()<.65;hoog&&any(o=>o[2]===CRATE&&o[1]<-900&&o[0]*own>0)||any(o=>Math.abs(o[1]-Z[1])<260&&o[0]*own>-650&&o[0]*own<900&&hyp(o[0]-p.x,o[1]-p.y)>200&&free(o))}
+        else{b.go=TC>30?rnd(2.5,4.5):rnd(5,9);const F=alive(1-p.tm),f=TC>30?F.sort((a,c)=>hyp(a.x-p.x,a.y-p.y)-hyp(c.x-p.x,c.y-p.y))[0]:F[Math.floor(Math.random()*F.length)],far=G.t>(TC>30?32:45)?260:520;if(f)any(o=>{const d=hyp(o[0]-f.x,o[1]-f.y);return d<far&&d>90&&free(o)})||any(o=>hyp(o[0]-f.x,o[1]-f.y)<far)}}}
     else if(hyp(p.x-zx,p.y-zy)>zr){if(hyp(b.tx-zx,b.ty-zy)>zr)pick()}
     else if(b.go<=0){let best=700,f=0;M.loot.forEach((l,i)=>{const c=G.k[i];if(c==='.'||c==='c'||(c==='h'?p.hp>75:p.sh>60)||hyp(l[0]-zx,l[1]-zy)>zr)return;
         const d=hyp(l[0]-p.x,l[1]-p.y);if(d<best)best=d,f=1,b.tx=l[0],b.ty=l[1]});
@@ -314,7 +325,7 @@ function think(p,id,dt){
   if(b.wp&&hyp(b.wp[0]-p.x,b.wp[1]-p.y)<26&&hyp(b.tx-p.x,b.ty-p.y)>40)b.wp=route(p,b.tx,b.ty);const wx=b.wp?b.wp[0]:b.tx,wy=b.wp?b.wp[1]:b.ty;b.cr=(b.cr||0)-dt;p.cr=b.cr>0?1:0;
   p.sp=0;let dx=wx-p.x,dy=wy-p.y,l=hyp(dx,dy)||1;dx/=l;dy/=l;p.f=0;const o=G.p[b.foe];let aim=Math.atan2(dy,dx);
   if(o&&o.hp>0){const ex=o.x-p.x,ey=o.y-p.y,d=hyp(ex,ey)||1,lead=d/GUN[p.w].v*.6;aim=Math.atan2(ey+o.vy*lead,ex+o.vx*lead)+b.err*.75;p.b=Math.atan2(o.h+(o.cr?30:46)-p.h-GUNH,d)+b.err*.12;
-    const want=[260,220,120,400][p.w],s=clamp((d-want)/90,-1,1);if(!(b.cv>0)&&!b.rush&&hyp(p.x-z.x,p.y-z.y)<z.r*.9){dx=ex/d*s-ey/d*b.side;dy=ey/d*s+ex/d*b.side}p.f=b.re<=0?1:0;if(b.re<=0&&d>260&&d<620&&p.ng>0&&Math.random()<.004*(set.b+.5)){p.b=0;p.ad=d;if(lob(p,id,true))b.re=.5}if(Math.random()<.004)jump(p)}
+    const want=(TC>30?[260,330,110,800]:[260,220,120,400])[p.w],s=clamp((d-want)/90,-1,1);if(!(b.cv>0)&&!b.rush&&hyp(p.x-z.x,p.y-z.y)<z.r*.9){dx=ex/d*s-ey/d*b.side;dy=ey/d*s+ex/d*b.side}p.f=b.re<=0?1:0;if(b.re<=0&&d>260&&d<620&&p.ng>0&&Math.random()<.004*(set.b+.5)){p.b=0;p.ad=d;if(lob(p,id,true))b.re=.5}if(Math.random()<.004)jump(p)}
   else{reload(p);p.sp=hyp(b.tx-p.x,b.ty-p.y)>200?1:0;if(p.sp&&hyp(wx-p.x,wy-p.y)>170&&Math.random()<.004)b.cr=.75}
   if(b.rush&&p.f&&!(d1(p,o)<330))p.f=0;if(b.rush&&!p.f)p.sp=1
   // Geraakt worden? Een goede bot duikt opzij in plaats van stil te blijven staan.
@@ -466,7 +477,7 @@ async function enter(c,pub=false){
   if(busy)return;busy=true;openR=pub;watching(false);$('msg').textContent='Verbinden…';
   try{
     await Promise.race([lobbyP,new Promise(r=>setTimeout(r,12000))]);if(!lobby)throw 0;
-    const r=await lobby.join('storm14-'+c.toLowerCase());
+    const r=await lobby.join('storm15-'+c.toLowerCase());
     G=fresh(0);again=false;seen={};bad={};lastSt=null;lastHost='';sent='';ready=false;first=true;hosting=false;shots=[];shotN=0;joinedAt=Date.now();joinT=performance.now();
     await r.presence({n:myName(),c:color,ht:set.ht,lw:set.lw,lv:level()[0],ix:0,iy:0,a:0,b:0,f:0,g:cG,r:cR,u:cJ,q:cQ,e:cN,v:cV,y:cT,ag:0,sp:0,cr:0,vis:!document.hidden,rdy:false,j:joinedAt,st:null});
     room=r;code=c;try{location.hash='kamer-'+c.toLowerCase()}catch{}
@@ -811,8 +822,8 @@ c+=(1.-s*.9)*vec3(1.,.8,.5)*(smoothstep(.9988,.9994,u)*45.+pow(u,350.)*2.2+pow(u
 if(POST){const e=new T.Scene(),m=sky.clone(),g=new T.Mesh(new T.CircleGeometry(5000,24),new T.MeshBasicMaterial({color:rgb('#c98f5a').multiplyScalar(.5)}));m.scale.setScalar(.01);g.rotation.x=-Math.PI/2;g.position.y=-6;g.scale.setScalar(.01);e.add(m,g);const pm=new T.PMREMGenerator(gl);scene.environment=pm.fromScene(e,.04,.1,200).texture;pm.dispose();hemi.intensity=.3}
 const clouds=new T.Group();{const m=new T.MeshLambertMaterial({color:rgb('#ffffff'),emissive:rgb('#8fb4d6'),emissiveIntensity:.55,fog:false});for(let i=0;i<13;i++){const a=i*2.4,d=2700+i%5*330,z=1+i%3*.35;for(let j=0;j<11;j++){const o=new T.Mesh(GEO.ball,m),f=j/10*2-1,s=(150*(1-f*f*.72)*(.72+.42*Math.abs(Math.sin(j*5.3+i))))*z,u=f*330*z;o.position.set(Math.cos(a)*d-Math.sin(a)*u,800+i%4*150+s*.62,Math.sin(a)*d+Math.cos(a)*u+(j%2?40:-30));o.scale.set(s,s*.82,s);clouds.add(o)}}}scene.add(clouds);
 // zee
-const sea=new T.Mesh(new T.RingGeometry(1500,6400,96,1),new T.ShaderMaterial({uniforms:{t:clock,s:storming},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:`varying vec3 w;uniform float t,s;void main(){float r=length(w.xz),a=atan(w.z,w.x);float e=r-1700.*(1.+.012*sin(5.*a)+.008*sin(11.*a+1.));
+const sea=new T.Mesh(new T.RingGeometry(1500,6400,96,1),new T.ShaderMaterial({uniforms:{t:clock,s:storming,eil:{value:1}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  fragmentShader:`varying vec3 w;uniform float t,s,eil;void main(){float r=length(w.xz)/eil,a=atan(w.z,w.x);float e=r-1700.*(1.+.012*sin(5.*a)+.008*sin(11.*a+1.));
   vec3 c=mix(vec3(.36,.83,.8),vec3(.07,.5,.66),smoothstep(0.,330.,e));c=mix(c,vec3(.05,.36,.56),smoothstep(300.,1500.,e));
   float v=sin(w.x*.021+t*.8+sin(w.z*.013+t*.5)*2.)*sin(w.z*.024-t*.7+sin(w.x*.011)*2.);float fade=1.-smoothstep(700.,3200.,distance(w,cameraPosition));c+=smoothstep(.78,.96,v)*.22*fade;
   float f=sin(e*.05-t*1.1+sin(a*40.)*.5);c=mix(c,vec3(1.),smoothstep(.75,1.,f)*(1.-smoothstep(10.,150.,e))*.75);c=mix(c,vec3(1.),1.-smoothstep(4.,16.+5.*sin(a*70.+t),e));
@@ -824,18 +835,19 @@ for(let i=0;i<7;i++){const a=i*.93+.4,d=3300+i%3*420,o=mesh('rock',i%2?'#7f9b78'
 const GS=1800;let ground=new T.Mesh(new T.CircleGeometry(1760,96),HIGH?new T.MeshStandardMaterial({color:'#ffffff',roughness:.82,metalness:0}):new T.MeshLambertMaterial({color:'#ffffff'}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);groundDetail(ground.material);
 {const u=ground.geometry.attributes.uv,p=ground.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/GS/2+.5,p.getY(i)/GS/2+.5)}
 function paint(){
+  ground.scale.set(EIL,EIL,1);sea.scale.set(EIL,EIL,1);sea.material.uniforms.eil.value=lawnU.eil.value=EIL;
   groundU.tx.value=M.hv?TX.beton:TX.straat;groundU.zw.value=M.hv?.25:1;
   let s=M.seed+7;const q=()=>(s=(s*16807+11)%2147483647)/2147483647,N=HIGH?2048:1024;
-  const t=canvasTex(N,N,x=>{x.scale(N/GS/2,N/GS/2);x.translate(GS,GS);x.fillStyle='#cdb791';x.fillRect(-GS,-GS,2*GS,2*GS);
+  const t=canvasTex(N,N,x=>{x.scale(N/GS/2/EIL,N/GS/2/EIL);x.translate(GS*EIL,GS*EIL);x.fillStyle='#cdb791';x.fillRect(-GS*EIL,-GS*EIL,2*GS*EIL,2*GS*EIL);
     const spot=(n,r1,r2,lim,cs,al)=>{x.globalAlpha=al;for(let i=0;i<n;i++){const a=q()*TAU,d=Math.sqrt(q())*lim,r=r1+q()*r2;x.fillStyle=cs[Math.floor(q()*cs.length)];x.beginPath();x.ellipse(Math.cos(a)*d,Math.sin(a)*d,r,r*(.5+q()*.5),q()*3,0,TAU);x.fill()}x.globalAlpha=1};
-    spot(700,4,16,1750,['#dfc182','#f6e2b4'],.5);
-    const edge=k=>{x.beginPath();for(let i=0;i<=200;i++){const a=i/200*TAU,r=1545*k*(1+.022*Math.sin(5*a+M.seed)+.014*Math.sin(13*a)+.006*Math.sin(37*a));x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}};
+    spot(700,4,16,1750*EIL,['#dfc182','#f6e2b4'],.5);
+    const edge=k=>{x.beginPath();for(let i=0;i<=200;i++){const a=i/200*TAU,r=1545*EIL*k*(1+.022*Math.sin(5*a+M.seed)+.014*Math.sin(13*a)+.006*Math.sin(37*a));x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}};
     edge(1.015);x.fillStyle='#b9b560';x.fill();edge(1);x.fillStyle='#7dab45';x.fill();x.save();edge(.995);x.clip();
-    spot(260,60,150,1500,['#88b64c','#6f9f3d','#94bd55','#76a641'],.35);spot(1500,5,22,1500,['#8fbe52','#668f37','#a3c961'],.4);
+    spot(260,60,150,1500*EIL,['#88b64c','#6f9f3d','#94bd55','#76a641'],.35);spot(1500,5,22,1500*EIL,['#8fbe52','#668f37','#a3c961'],.4);
     x.globalAlpha=1;x.restore();
     // straten, tegels en tuinen
     const cell=(f)=>{for(let r=0;r<TR;r++)for(let c=0;c<TC;c++)f(TOWN[r][c],tx0(c)-40,ty0(r)-40,c,r)};
-    x.fillStyle='#a89a84';x.fillRect(-1235,-1035,2470,2070);
+    x.fillStyle='#a89a84';x.fillRect(-TC*40-35,-TR*40-35,TC*80+70,TR*80+70);
     cell((k,a,b,c,r)=>{if(k==='#')return;if(M.hv){x.fillStyle=(c*7+r*13)%5?'#a59b8b':'#9c9283';x.fillRect(a-.5,b-.5,81,81);return}x.fillStyle='gst'.includes(k)&&TOWN[r].slice(Math.max(0,c-1),c+2).includes('g')?'#6f8a48':k==='T'?'#98866c':'#ada08a';x.fillRect(a-.5,b-.5,81,81)});
     // belijning op de kade
     if(M.hv){x.globalAlpha=.75;x.strokeStyle='#c9a23a';x.lineWidth=7;for(const b of M.box)if('CD'.includes(b[6]))x.strokeRect(b[0]-b[2]-12,b[1]-b[3]-12,2*b[2]+24,2*b[3]+24);x.beginPath();x.moveTo(-1120,-618);x.lineTo(1120,-618);x.stroke();for(let i=-28;i<28;i++){x.fillStyle=i%2?'#c9a23a':'#4a4640';x.fillRect(i*40,-640,40,13)}
@@ -852,12 +864,12 @@ const swayMat=k=>{const m=new T.MeshLambertMaterial({color:rgb(k)});m.onBeforeCo
 const leafT=canvasTex(128,128,x=>{for(let i=0;i<26;i++){const a=i*2.4,d=i?8+i*1.75:0;x.save();x.translate(64+Math.cos(a)*d,64+Math.sin(a)*d);x.rotate(a+.6);const l=205+i%4*16;x.fillStyle=`rgb(${l},${l},${l})`;x.beginPath();x.moveTo(-19,0);x.quadraticCurveTo(0,-15,21,0);x.quadraticCurveTo(0,15,-19,0);x.fill();x.strokeStyle='rgba(150,160,140,.45)';x.lineWidth=2;x.beginPath();x.moveTo(-14,0);x.lineTo(16,0);x.stroke();x.restore()}});
 const fluffM={},fluffMat=k=>fluffM[k]??=(()=>{const m=new T.MeshLambertMaterial({color:rgb(k),map:leafT,alphaTest:.45,vertexColors:true});m.onBeforeCompile=s=>{s.uniforms.t=clock;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.02+instanceMatrix[3].z*.03+position.x*3.+position.y*2.;transformed+=vec3(sin(t*1.9+ph),cos(t*1.5+ph)*.5,cos(t*1.7+ph))*.028;\n#endif');s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','vec4 tx=texture2D(map,vUv);diffuseColor.a*=tx.a;diffuseColor.rgb*=pow(tx.rgb/max(tx.a,.25),vec3(1.6))*1.35;')};return clearNear(m)})();
 // Grastapijt: sprieten rond de camera die hun kleur uit de geschilderde grond halen en opzij buigen voor spelers.
-const lawnU={t:clock,gt:{value:null},ctr:{value:new T.Vector2()},pl:{value:new T.Vector2()},D:{value:HIGH?1500:700}};
+const lawnU={t:clock,eil:{value:1},gt:{value:null},ctr:{value:new T.Vector2()},pl:{value:new T.Vector2()},D:{value:HIGH?1500:700}};
 {const n=HIGH?34000:8000,g=new T.InstancedBufferGeometry(),P=[],o=new Float32Array(n*4);for(let i=0;i<3;i++){const a=i*2.1,x=Math.cos(a)*2.6,z=Math.sin(a)*2.6,c=Math.cos(a*1.7)*1.5,e=Math.sin(a*1.7)*1.5;P.push(x-c,0,z-e,x+c,0,z+e,x*1.7,9+i*2,z*1.7,x+c,0,z+e,x-c,0,z-e,x*1.7,9+i*2,z*1.7)}
   for(let i=0;i<n;i++){o[i*4]=Math.random();o[i*4+1]=Math.random();o[i*4+2]=.65+Math.random()*.75;o[i*4+3]=Math.random()*TAU}
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Array(P.length/3).fill([0,1,0]).flat(),3));g.setAttribute('off',new T.InstancedBufferAttribute(o,4));g.instanceCount=n;
-  const m=new T.MeshLambertMaterial({color:'#ffffff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,lawnU);s.vertexShader='attribute vec4 off;uniform float t,D;uniform vec2 ctr,pl;uniform sampler2D gt;varying vec3 vG;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 w=mod(off.xy*D-ctr+D*.5,D)-D*.5+ctr;vec3 gc=pow(texture2D(gt,vec2(w.x,-w.y)/${(1800*2).toFixed(1)}+.5).rgb,vec3(2.2));
-    float far=1.-smoothstep(D*.3,D*.5,distance(w,ctr)),k=far*smoothstep(.04,.13,gc.g-max(gc.r,gc.b))*step(length(w),1560.)*off.z;float ca=cos(off.w),sa=sin(off.w);vec3 transformed=position*k;transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz;
+  const m=new T.MeshLambertMaterial({color:'#ffffff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,lawnU);s.vertexShader='attribute vec4 off;uniform float t,D,eil;uniform vec2 ctr,pl;uniform sampler2D gt;varying vec3 vG;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 w=mod(off.xy*D-ctr+D*.5,D)-D*.5+ctr;vec3 gc=pow(texture2D(gt,vec2(w.x,-w.y)/(3600.*eil)+.5).rgb,vec3(2.2));
+    float far=1.-smoothstep(D*.3,D*.5,distance(w,ctr)),k=far*smoothstep(.04,.13,gc.g-max(gc.r,gc.b))*step(length(w),1560.*eil)*off.z;float ca=cos(off.w),sa=sin(off.w);vec3 transformed=position*k;transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz;
     float hy=position.y*.09;transformed.x+=sin(t*1.7+w.x*.018+w.y*.011)*hy*hy*3.2*k;transformed.z+=cos(t*1.3+w.y*.02)*hy*hy*1.8*k;vec2 aw=w-pl;float al=length(aw);float bn=1.-smoothstep(8.,34.,al);transformed.xz+=aw/max(al,1.)*bn*hy*11.*k;transformed.y*=1.-bn*.6;
     transformed.x+=w.x;transformed.z+=w.y;vG=gc*mix(.62,1.55,clamp(hy,0.,1.))*(.9+.2*fract(off.w*7.));`);
     s.fragmentShader='varying vec3 vG;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vG;')};
@@ -907,7 +919,7 @@ function build(){
       if(w>75&&d>75&&q(3)<.6){const R=Math.min(w,d)*.62;add('tube','#f3e6c8',x,h+18,z,R*1.04,30,R*1.04);add('ball',q(4)<.5?'#3a9aa6':'#f6eedb',x,h+30,z,R,R*.85,R);add('ball','#f0b93a',x,h+36+R*.85,z,6,10,6)}
       else if(q(5)<.5){add('tube','#a8623c',x+w*.3,h+34,z-d*.2,16,46,16);add('tube','#8a4d2c',x+w*.3,h+58,z-d*.2,18,5,18)}else if(q(6)<.7){wbox(SANDS[Math.floor(q(7)*5)],x-w*.25,h+34,z,Math.min(70,w),62,Math.min(70,d));add('box',tr,x-w*.25,h+66,z,Math.min(70,w)+8,6,Math.min(70,d)+8)}}
     else if(k==='P'){wbox('#e2c795',x,h/2,z,2*w,h,2*d);add('box','#c49a63',x,h-2,z,2*w+5,5,2*d+5);addM('box','podium',podM,x,h+.4,z,2*w-10,1.2,2*d-10)}
-    else if(k==='T'){wbox('#d9b985',x,(h+b0)/2,z,2*w,h-b0,2*d);add('box','#a87646',x,h+2,z,2*w+6,6,2*d+6);for(let v=-d+30;v<d;v+=60)add('box','#7a5232',x,b0-4,z+v,2*w,8,10);for(let v=-d+90;v<d;v+=150)add('ball','#ffd98a',x,b0-16,z+v,7,8,7),addM('ball','lg',glowM[6],x,b0-16,z+v,8,9,8)}
+    else if(k==='T'){wbox('#b8a08a',x,(h+b0)/2,z,2*w,h-b0,2*d);add('box','#6a5340',x,b0+1,z,2*w-1,3,2*d-1);add('box','#a87646',x,h+2,z,2*w+6,6,2*d+6);for(let v=-d+30;v<d;v+=60)add('box','#7a5232',x,b0-4,z+v,2*w,8,10);for(let v=-d+90;v<d;v+=150)add('ball','#ffd98a',x,b0-16,z+v,7,8,7),addM('ball','lg',glowM[6],x,b0-16,z+v,8,9,8)}
     else if(k==='W'){wbox('#e07a4a',x,h/2,z,2*w,h,2*d);add('box','#fff6df',x,h-7,z,2*w+4,10,2*d+4);add('box','#fff6df',x,h*.5,z,2*w+2,8,2*d+2)}
     else if(k==='H'){const v=d>w;for(let j=0;j<4;j++)add('box',j%2?'#fff6df':'#d9402c',x+(v?0:(j-1.5)*20),95,z+(v?(j-1.5)*20:0),v?2*w:20,66,v?20:2*d);for(const g of[-1,1])add('tube','#6e4a2c',x+(v?0:g*38),64,z+(v?g*38:0),4,128,4)}
     else if(b[7]){wbox(b[7]==='S'?'#49b46a':'#f0b429',x,(h+b0)/2,z,26,h-b0,2*d);add('box','#fff6df',x,b0+2,z,31,6,2*d);for(let j=0;j<4;j++)for(let g=0;g<2;g++)add('box',(j+g)%2?'#2b2b33':'#ffffff',x+(g-.5)*16,1.2,z+(j-1.5)*20,16,1.6,20)}
@@ -936,7 +948,7 @@ function build(){
   M.bush.forEach((o,i)=>{const r=o[2],k=i%2?['#58a83e','#7cc64f']:['#6fae3c','#98cb52'];for(const[a,b,c,h]of[[-.38,-.3,.66,72],[.42,.05,.62,62],[-.1,.45,.62,78],[.1,-.45,.5,56]]){addM('blob','kb',leafMat('#569639'),o[0]+a*r,h*.4,o[1]+b*r,r*c*.86,h*.5,r*c*.86,i+a);addM('fluff',k[0],fluffMat(k[0]),o[0]+a*r,h*.42,o[1]+b*r,r*c,h*.6,r*c,i+a*4)}addM('fluff2',k[1],fluffMat(k[1]),o[0],58,o[1],r*.58,30,r*.58,i);for(let j=0;j<4;j++)add('ball',i%2?'#e98bb0':'#fff3d8',o[0]+Math.cos(j*1.7+i)*r*.6,66-j*6,o[1]+Math.sin(j*1.7+i)*r*.6,4,4,4)});
   if(M.hv)havenDecor(add,addM,rn);water.visible=!!M.hv;
   // gras en bloemen, alleen voor het oog
-  for(let i=0;i<(HIGH?900:500);i++){const a=rn()*TAU,d=Math.sqrt(rn())*1500,x=Math.cos(a)*d,z=Math.sin(a)*d,f=1+rn()*1.1;if(Math.abs(x)<1250&&Math.abs(z)<1050&&cellAt(x,z)!=='g'||M.hv&&z<-900)continue;addM('tuft','g'+i%3,grassM[i%3],x,0,z,f,f,f,a*9);if(i%23===0)add('ball',['#fff6df','#f2c744','#e27fa4'][i%3],x+5,9,z,2.8,2.4,2.8)}
+  for(let i=0;i<(HIGH?900:500);i++){const a=rn()*TAU,d=Math.sqrt(rn())*1500*EIL,x=Math.cos(a)*d,z=Math.sin(a)*d,f=1+rn()*1.1;if(Math.abs(x)<TC*40+50&&Math.abs(z)<TR*40+50&&cellAt(x,z)!=='g'||M.hv&&z<-900)continue;addM('tuft','g'+i%3,grassM[i%3],x,0,z,f,f,f,a*9);if(i%23===0)add('ball',['#fff6df','#f2c744','#e27fa4'][i%3],x+5,9,z,2.8,2.4,2.8)}
   const m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),P=new T.Vector3(),V=new T.Vector3();
   for(const e of Object.values(Q)){const I=new T.InstancedMesh(GEO[e.g],e.m,e.v.length);e.v.forEach(([x,y,z,a,b,c,r=0,hel=0],i)=>I.setMatrixAt(i,m.compose(P.set(x,y,z),hel?q.setFromAxisAngle(up,r).multiply(new T.Quaternion().setFromAxisAngle(V.set(0,0,1),hel)):q.setFromAxisAngle(up,r),V.set(a,b,c))));I.castShadow=SHAD&&e.g!=='tuft'&&!e.g.startsWith('fluff');I.receiveShadow=SHAD&&!e.g.startsWith('fluff');I.frustumCulled=false;world.add(I)}
   scene.add(world);{/* ook wat pas later in beeld komt alvast klaarzetten, anders hapert het bij de eerste treffer */const w=[hitM,lit(heroV),lit(metalV)].map(m=>{const o=new T.Mesh(GEO.ball,m);o.castShadow=o.receiveShadow=true;scene.add(o);return o});post?.aim();gl.compile(scene,camera);gl.setRenderTarget(null);scene.remove(...w)}loots=M.loot.map(l=>{const g=new T.Group();g.position.set(l[0],l[2]||0,l[1]);scene.add(g);return{g,k:''}});
@@ -1077,7 +1089,7 @@ const SR=new T.Vector3().crossVectors(UP,SUN).normalize(),SU=new T.Vector3().cro
 const wallSide=n=>{for(;n>4;n-=5)if(!solid(cam.x-Math.sin(yaw)*n,cam.y+Math.cos(yaw)*n,15,cam.h+70))return n;return 0};
 // Startscherm: jouw poppetje op het strand, met de zon in het gezicht.
 let stageM=null,stageV=null;
-function stage(){if(stageM===M&&stageV)return stageV;stageM=M;const c=.95+(M.hv?Math.PI:0);let x=0,y=0;for(let i=0;i<80;i++){const a=c-Math.PI+.75+(i%2?1:-1)*i*.03;x=Math.cos(a)*1400;y=Math.sin(a)*1400;if([0,45,90,135,180,225,270,315].every(k=>!solid(x+Math.cos(c)*k,y+Math.sin(c)*k,58,6))&&[90,170,250,330,410].every(k=>!solid(x-Math.cos(c)*k,y-Math.sin(c)*k,46,6))&&M.bush.every(b=>hyp(b[0]-x-Math.cos(c)*110,b[1]-y-Math.sin(c)*110)>b[2]+110))break}
+function stage(){if(stageM===M&&stageV)return stageV;stageM=M;const c=.95+(M.hv?Math.PI:0);let x=0,y=0;for(let i=0;i<80;i++){const a=c-Math.PI+.75+(i%2?1:-1)*i*.03;x=Math.cos(a)*1400*EIL;y=Math.sin(a)*1400*EIL;if([0,45,90,135,180,225,270,315].every(k=>!solid(x+Math.cos(c)*k,y+Math.sin(c)*k,58,6))&&[90,170,250,330,410].every(k=>!solid(x-Math.cos(c)*k,y-Math.sin(c)*k,46,6))&&M.bush.every(b=>hyp(b[0]-x-Math.cos(c)*110,b[1]-y-Math.sin(c)*110)>b[2]+110))break}
   const q=playing?null:G.p.me;if(q){q.x=x;q.y=y;q.h=0;q.px=undefined;q.vx=q.vy=0}
   return stageV={x,y,c,get fov(){return W<H?50:36},view(){const w=W<H,d=w?330:205,tv=Math.tan(this.fov*Math.PI/360),q=G.p.me;if(q&&hyp(q.x-x,q.y-y)>1){q.x=x;q.y=y;q.px=undefined}yaw=c+Math.PI;tilt=.1;kick=0;
     const cc=Math.cos(c),cs=Math.sin(c),off=0;camera.position.set(x+cc*d,62,y+cs*d);camera.lookAt(x-cs*off,w?46-d*tv*.16:50,y+cc*off)}}}
@@ -1172,13 +1184,13 @@ const cc=$('comp').getContext('2d');function compass(){$('comp').hidden=!!G.m;if
   cc.globalAlpha=1;if(G.ph===1&&!G.m){const z=storm(G.t),p=G.p[me];if(p){const x=clamp(wrap(Math.atan2(z.ny-p.y,z.nx-p.x)-yaw)*260,-300,300);cc.fillStyle='#ffce3d';cc.beginPath();cc.moveTo(w/2+x,52);cc.lineTo(w/2+x-9,40);cc.lineTo(w/2+x+9,40);cc.fill()}}}
 const mc=$('map').getContext('2d');
 // Draaiende radar: jij in het midden, kijkrichting boven. Wie schiet licht rood op.
-let radarM=null;const radarC=document.createElement('canvas');radarC.width=750;radarC.height=625;
-function radarMap(){radarM=M;const x=radarC.getContext('2d'),k=750/(TC*CELL);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,750,625);x.setTransform(k,0,0,k,375,312.5);x.fillStyle='#22414c';x.fillRect(-1200,-1000,2400,2000);
+let radarM=null;const radarC=document.createElement('canvas');radarC.width=750;radarC.height=750;
+function radarMap(){radarM=M;const x=radarC.getContext('2d'),k=750/(TC*CELL);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,750,750);x.setTransform(k,0,0,k,375,k*TR*40);x.fillStyle='#22414c';x.fillRect(-TC*40,-TR*40,TC*80,TR*80);
   for(let r=0;r<TR;r++)for(let c=0;c<TC;c++){const h=TOWN[r][c];if(h==='#')continue;x.fillStyle=h==='Q'?'#fff0cc':h==='P'||h==='u'||'<>^v'.includes(h)?'#f3dfae':'gs'.includes(h)?'#94b45c':h==='T'?'#a58c62':'#d3b77f';x.fillRect(tx0(c)-41,ty0(r)-41,82,82)}
   for(const b of M.box)if('oObmf-|CDu~'.includes(b[6])){x.fillStyle=b[6]==='~'?'#3f7f9c':b[6]==='D'?'#5d3a2c':b[6]==='C'?'#a5633f':'#8a5f33';x.fillRect(b[0]-b[2],b[1]-b[3],2*b[2],2*b[3])}}
 function minimap(){
   if(radarM!==M)radarMap();const S=264,k=S/2/640,p=G.p[me]?.hp>0?G.p[me]:{x:cam.x,y:cam.y},a=-yaw-Math.PI/2;
-  mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#4f8f6a';mc.fillRect(0,0,S,S);mc.translate(S/2,S/2);mc.rotate(a);mc.scale(k,k);mc.translate(-p.x,-p.y);mc.drawImage(radarC,-1200,-1000,2400,2000);
+  mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#4f8f6a';mc.fillRect(0,0,S,S);mc.translate(S/2,S/2);mc.rotate(a);mc.scale(k,k);mc.translate(-p.x,-p.y);mc.drawImage(radarC,0,0,750,750*TR/TC,-TC*40,-TR*40,TC*80,TR*80);
   if(G.ph===1&&!G.m){const z=storm(G.t);mc.fillStyle='#4a2f9c8c';mc.beginPath();mc.rect(-4e3,-4e3,8e3,8e3);mc.arc(z.x,z.y,Math.max(0,z.r),0,TAU,true);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=16;mc.beginPath();mc.arc(z.nx,z.ny,Math.max(0,z.nr),0,TAU);mc.stroke()}
   M.loot.forEach((l,i)=>{if(G.k[i]!=='c')return;mc.fillStyle='#ffb02e';mc.fillRect(l[0]-26,l[1]-20,52,40)});
   for(const i in G.p){const o=G.p[i];if(i!==me&&o.hp>0&&(o.seen>.2||!foes(me,i)||hasFlag(i)||o.st>=5)){mc.fillStyle=foes(me,i)?'#ff3b28':'#3d9bff';mc.beginPath();mc.arc(o.x,o.y,30,0,TAU);mc.fill()}}
