@@ -17,9 +17,11 @@ const STORM=[[20,20,1050,4],[14,20,620,6],[12,16,290,10],[8,20,0,16]];
 
 /* ---------- instellingen en statistiek ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage[k]||'{}')}}catch{return d}},store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2].includes(set.b))set.b=1;
+const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2,3].includes(set.b))set.b=1;
 set.gm=set.gm===0?0:1;
-const HARD=[{e:2.5,w:1.4,d:.5},{e:1.9,w:.9,d:.6},{e:1.1,w:.45,d:.85}];
+const HARD=[{e:2.5,w:1.4,d:.5},{e:1.9,w:.9,d:.6},{e:1.1,w:.45,d:.85},{e:.6,w:.22,d:1.15}];
+// Bots passen zich per speler aan: wie veel vaker uitschakelt dan sneuvelt krijgt scherpere bots, wie het moeilijk heeft mildere.
+const skill=o=>{const l=clamp(set.b+(o&&!o.bt?clamp((o.k-o.d)*.2,-.7,1.4):0),0,3),i=Math.min(2,Math.floor(l)),f=l-i,a=HARD[i],b=HARD[i+1];return{e:mix(a.e,b.e,f),w:mix(a.w,b.w,f),d:mix(a.d,b.d,f)}};
 
 const wrap=d=>{d%=TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 /* ---------- eiland: volgt helemaal uit het zaadje ---------- */
@@ -120,7 +122,7 @@ function floor(p){let f=0;const c=M.at(p.x,p.y);
   for(const o of c.r)if(Math.abs(p.x-o[0])<=40&&Math.abs(p.y-o[1])<=40){const h=rampH(o,p.x,p.y);if(p.h>=h-STEP)f=Math.max(f,h)}
   for(const o of c.k)if(p.h>=rtop(o)-STEP&&hyp(p.x-o[0],p.y-o[1])<o[2]+6)f=Math.max(f,rtop(o));
   return f}
-function jump(p){if(p.hp<=0||p.vh>0||p.h>floor(p)+3)return false;p.vh=370;p.sl=0;p.air=1;return true}
+function jump(p){if(p.hp<=0||p.vh>0||p.h>floor(p)+3)return false;p.vh=370;p.sl=0;p.air=1;p.jp=1;return true}
 function push(p){
   const c=M.at(p.x,p.y);
   for(const b of c.b){if(!roof(b)&&p.h>=b[4]-STEP||p.h+tall(p)<=b[5])continue;const cx=clamp(p.x,b[0]-b[2],b[0]+b[2]),cy=clamp(p.y,b[1]-b[3],b[1]+b[3]),dx=p.x-cx,dy=p.y-cy,d=hyp(dx,dy);
@@ -195,13 +197,13 @@ function think(p,id,dt){
   if(b.n<=0){b.n=rnd(.25,.5);const old=b.foe;b.foe='';let bd=[560,720,340,1150][p.w];
     for(const k in G.p){const o=G.p[k];if(k===id||o.hp<=0||o.iv>0||!foes(id,k))continue;const d=hyp(o.x-p.x,o.y-p.y);
       if(d<bd&&(d<150||o.seen>0||inBush(o)<0)&&sight(p,o)){bd=d;b.foe=k}}
-    if(b.foe&&b.foe!==old)b.re=HARD[set.b].w;
+    if(b.foe&&b.foe!==old)b.re=skill(G.p[b.foe]).w;
     if(!b.foe&&old&&G.p[old]?.hp>0&&!G.m){b.tx=G.p[old].x;b.ty=G.p[old].y;b.go=2.5}
     // Ziet een maat iemand, dan help je mee.
     if(!b.foe&&G.m&&Math.random()<.3)for(const k in G.p){const o=G.p[k],f=o.tm===p.tm&&k!==id&&o.hp>0&&o.bt?.foe&&G.p[o.bt.foe];if(f&&f.hp>0&&hyp(o.x-p.x,o.y-p.y)<850){b.tx=f.x;b.ty=f.y;b.go=2.5;break}}
     // Zwak of leeg: zoek het dichtste plekje waar de tegenstander je niet ziet.
     {const f=G.p[b.foe];b.cx=(b.cx||0)-.4;if(f&&b.cx<=0&&!(b.cv>0)&&(p.hp+p.sh<50||p.rl>.6)){let bd=430,c=null;for(let i=0;i<46;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)],d=hyp(o[0]-p.x,o[1]-p.y);if(d<bd&&!sight(f,{x:o[0],y:o[1],h:o[2],cr:1}))bd=d,c=o}if(c){b.cv=rnd(2,3.4);b.cx=7;b.tx=c[0];b.ty=c[1];b.go=b.cv;b.hide=c}}}
-    b.err=rnd(-.17,.17)*HARD[set.b].e;b.side=rnd(-1,1);
+    b.err=rnd(-.17,.17)*skill(G.p[b.foe]).e;b.side=rnd(-1,1);
     const zx=z.mv||z.left<8?z.nx:z.x,zy=z.mv||z.left<8?z.ny:z.y,zr=(z.mv||z.left<8?z.nr:z.r)*.8+30;
     const pick=()=>{for(let i=0;i<40;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)];if(hyp(o[0]-zx,o[1]-zy)<zr*.8||i>34){b.tx=o[0];b.ty=o[1];return}}};b.go=(b.go||0)-.4;
     // Teamgevecht: naar een plein dat nog niet van ons is, anders er een verdedigen.
@@ -237,9 +239,9 @@ function step(dt,host){
     if(p.sq>0&&p.cr&&!p.air&&l0>262&&!(p.sc>0)){p.sl=.85;p.sc=1.15;p.sq=0;p.vx*=640/l0;p.vy*=640/l0;if(id===me){noise(.55,1500,.16);noise(.3,700,.12);buzz(14)}}
     const v=p.cr?150:p.f?218:run?390:265,k=1-Math.exp(-(p.sl>0?1.1:p.air?l0>v?.9:6:isBot(id)||l0>v*1.1?13:20)*dt);p.vx+=(p.ix*v-p.vx)*k;p.vy+=(p.iy*v-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt;push(p);
     p.vh-=1050*dt;p.h+=p.vh*dt;for(const b of M.at(p.x,p.y).b)if(b[5]&&p.h<b[5]&&p.h+TALL>b[5]-3&&Math.abs(p.x-b[0])<b[2]+R&&Math.abs(p.y-b[1])<b[3]+R){p.h=b[5]-TALL-3;p.vh=Math.min(0,p.vh)}
-    const fl=floor(p);if(p.h<=fl||!p.air&&p.vh<=0&&p.h-fl<18){p.h=fl;p.vh=0;p.air=0;p.mn=0}else p.air=1;p.mt=Math.max(0,(p.mt||0)-dt);
-    // Klimmen: in de lucht tegen een rand aan trek je jezelf omhoog.
-    if(p.air&&!p.mn&&mv&&p.vh<170){const l=hyp(p.ix,p.iy)||1,x=p.x+p.ix/l*40,y=p.y+p.iy/l*40;for(const b of M.at(x,y).b){const t=b[4]-p.h;if(roof(b)||t<=STEP||t>74||Math.abs(x-b[0])>b[2]||Math.abs(y-b[1])>b[3]||solid(x,y,12,b[4]+20))continue;p.mn=1;p.mt=.34;p.vh=Math.sqrt(2100*(t+9));if(id===me){noise(.12,1200,.14);setTimeout(()=>noise(.08,700,.16),170)}break}}
+    const fl=floor(p);if(p.h<=fl||!p.air&&p.vh<=0&&p.h-fl<18){p.h=fl;p.vh=0;p.air=0;p.mn=0;p.jp=0}else p.air=1;p.mt=Math.max(0,(p.mt||0)-dt);
+    // Klimmen: in de lucht tegen een rand aan trek je jezelf omhoog, maar alleen als je zelf gesprongen hebt.
+    if(p.air&&p.jp&&!p.mn&&mv&&p.vh<170){const l=hyp(p.ix,p.iy)||1,x=p.x+p.ix/l*40,y=p.y+p.iy/l*40;for(const b of M.at(x,y).b){const t=b[4]-p.h;if(roof(b)||t<=STEP||t>74||Math.abs(x-b[0])>b[2]||Math.abs(y-b[1])>b[3]||solid(x,y,12,b[4]+20))continue;p.mn=1;p.mt=.34;p.vh=Math.sqrt(2100*(t+9));if(id===me){noise(.12,1200,.14);setTimeout(()=>noise(.08,700,.16),170)}break}}
     if(p.f&&G.ph<2)shoot(p,id,host);
     if(!host)continue;
     M.loot.forEach((l,i)=>{const c=G.k[i];if(c==='.'||Math.abs(l[0]-p.x)>44||Math.abs(l[1]-p.y)>44||Math.abs(p.h-(l[2]||0))>50)return;
@@ -255,7 +257,7 @@ function step(dt,host){
     for(let i=0;i<nn;i++){b.x+=b.vx*dt/nn;b.y+=b.vy*dt/nn;b.h+=b.vh*dt/nn;
       if(b.h<0||solid(b.x,b.y,2,b.h)){impact(b,b.h<2?'#c9a86a':'#fff0cf');return false}
       for(const id of ids){const p=G.p[id];if(id===b.o||p.hp<=0||!foes(id,b.o))continue;if(b.h<p.h||b.h>p.h+tall(p)+4||hyp(p.x-b.x,p.y-b.y)>R+(isBot(b.o)?0:3+Math.min(9,(GUN[b.w].far-b.l*FAST)*.008)))continue;const hd=b.h>p.h+tall(p)-24;
-        if(p.iv>0){impact(b,'#bfe9ff',1);return false}const dm=GUN[b.w].d*(hd?HEAD:1)*(isBot(b.o)?HARD[set.b].d*(isBot(id)?.42:1):fall(b.w,GUN[b.w].far-b.l*FAST));impact(b,p.sh>0?'#5fd0ff':'#ffd25a',1);p.hitT=.1;if(id===me)hitBy(b);if(b.o===me){hitText(b.x,b.y,p.h+tall(p),dm,hd,p.sh>0);hitFeel(p,dm,hd,id)}// De schutter heeft gelijk: een gast meldt zijn eigen treffers, de host rekent alleen die van zichzelf en de bots.
+        if(p.iv>0){impact(b,'#bfe9ff',1);return false}const dm=GUN[b.w].d*(hd?HEAD:1)*(isBot(b.o)?(isBot(id)?HARD[set.b].d*.42:skill(p).d):fall(b.w,GUN[b.w].far-b.l*FAST));impact(b,p.sh>0?'#5fd0ff':'#ffd25a',1);p.hitT=.1;if(id===me)hitBy(b);if(b.o===me){hitText(b.x,b.y,p.h+tall(p),dm,hd,p.sh>0);hitFeel(p,dm,hd,id)}// De schutter heeft gelijk: een gast meldt zijn eigen treffers, de host rekent alleen die van zichzelf en de bots.
         if(host){if(b.o===me||b.o[0]==='~')hurt(p,id,dm,b.o)}else if(b.o===me){const l=hits[hits.length-1];if(l&&l[1]===id&&l[3]===G.t)l[2]+=dm;else hits.push([++hitN,id,dm,G.t]);if(hits.length>20)hits.shift()}return false}}
     return true});
   fly(dt,host);
@@ -443,8 +445,6 @@ function readInput(dt){
   inX=Math.cos(yaw)*f-Math.sin(yaw)*r;inY=Math.sin(yaw)*f+Math.cos(yaw)*r;assist(dt);
   if(p.hp>0)aim(p);autoT=onFoe&&touch&&set.af?autoT+dt:0;fire=mouse.d||btns.size>0||keys.has('KeyF')||autoT>.09;if(fire)autoRun=false;p.ix=inX;p.iy=inY;p.f=fire?1:0;p.z=mouse.z||scope?1:0;
   if(duck&&slid&&!(p.sl>0))duck=false;slid=p.sl>0;p.cr=keys.has('KeyC')||duck?1:0;p.sp=!p.cr&&!fire&&!mouse.z&&!scope&&f>.4&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||autoRun||L&&hyp(L.x-L.ox,L.y-L.oy)>62)?1:0;
-  // Op een telefoon spring je vanzelf op een kist als je ertegenaan loopt.
-  if(touch&&l>.6&&p.hp>0&&p.vh<=0&&p.h<=floor(p)+3){const x=p.x+inX*42,y=p.y+inY*42;if(solid(x,y,4,p.h+20)&&!solid(x,y,4,p.h+122))tryHop()}
 }
 
 /* ---------- geluid ---------- */
