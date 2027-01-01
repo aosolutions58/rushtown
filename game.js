@@ -11,8 +11,8 @@ const WIN=60,LIM=300,BACK=3,ZR=200,ZONE=[[0,-620],[0,660]],HOME=[[-1000,0],[1000
 // Verover de vlag: vlagplekken, vlaggen om te winnen, wachttijd na uitschakelen, aftellen voor elk potje.
 const FLAG=[[-960,0],[960,0]],CAPS=3,BACK2=5,LEAD=3.6;
 // schade, tijd tussen schoten, magazijn, herladen, snelheid, levensduur, spreiding, kogels. Voor spelers: far = bereik, full = tot hier volle schade, sp = spreiding.
-const GUN=[{n:'Pistool',d:15,r:.22,m:12,l:1.1,v:2200,t:.3,s:.03,b:1,L:26,far:1300,full:500,sp:.011},{n:'Ratelaar',d:10,r:.095,m:30,l:1.6,v:2500,t:.32,s:.05,b:1,L:32,far:1900,full:800,sp:.014},
-  {n:'Hagelgeweer',d:11,r:.75,m:6,l:1.8,v:2000,t:.19,s:.02,b:7,L:34,far:620,full:260,sp:.016},{n:'Langeloop',d:70,r:1.1,m:5,l:2.1,v:4500,t:.4,s:.004,b:1,L:46,far:2900,full:2900,sp:.0008}],HEAD=1.6,FAST=11000,range=w=>GUN[w].far,isBot=id=>id[0]==='~',fall=(w,d)=>{const g=GUN[w];return d<g.full?1:mix(1,.55,Math.min(1,(d-g.full)/(g.far-g.full)))};
+const GUN=[{n:'Pistool',d:15,r:.22,m:12,l:1.1,v:2200,t:.3,s:.03,b:1,L:26,far:1300,full:500,sp:.011},{n:'Ratelaar',d:10,r:.095,m:30,l:1.6,v:2500,t:.32,s:.05,b:1,L:32,far:1900,full:800,sp:.017},
+  {n:'Hagelgeweer',d:11,r:.64,m:6,l:1.8,v:2000,t:.19,s:.02,b:7,L:34,far:620,full:260,sp:.016},{n:'Langeloop',d:70,r:1.1,m:5,l:2.1,v:4500,t:.4,s:.004,b:1,L:46,far:2900,full:2900,sp:.0008}],HEAD=1.6,FAST=11000,range=w=>GUN[w].far,isBot=id=>id[0]==='~',fall=(w,d)=>{const g=GUN[w];return d<g.full?1:mix(1,.55,Math.min(1,(d-g.full)/(g.far-g.full)))};
 const tall=p=>p.cr?58:TALL,gunH=p=>(p.cr?34:GUNH)+(p.lf||0);
 const KIND={p:0,m:1,s:2,r:3},CH='pmsr';
 const STORM=[[20,20,1050,4],[14,20,620,6],[12,16,290,10],[8,20,0,16]];
@@ -218,7 +218,7 @@ function think(p,id,dt){
     if(b.foe&&b.foe!==old)b.re=skill(G.p[b.foe]).w;
     if(!b.foe&&old&&G.p[old]?.hp>0&&!G.m){b.tx=G.p[old].x;b.ty=G.p[old].y;b.go=2.5}
     // Ziet een maat iemand, dan help je mee.
-    if(!b.foe&&G.m&&Math.random()<.3)for(const k in G.p){const o=G.p[k],f=o.tm===p.tm&&k!==id&&o.hp>0&&o.bt?.foe&&G.p[o.bt.foe];if(f&&f.hp>0&&hyp(o.x-p.x,o.y-p.y)<850){b.tx=f.x;b.ty=f.y;b.go=2.5;break}}
+    if(!b.foe&&G.m&&Math.random()<.3)for(const k in G.p){const o=G.p[k],f=o.tm===p.tm&&k!==id&&o.hp>0&&o.bt?.foe&&G.p[o.bt.foe];if(f&&f.hp>0&&hyp(o.x-p.x,o.y-p.y)<620&&!Object.values(G.p).some(q=>q!==p&&q.bt?.hlp===o.bt.foe&&q.bt.go>0)){b.hlp=o.bt.foe;b.tx=f.x;b.ty=f.y;b.go=2.5;break}}
     // Zwak of leeg: zoek het dichtste plekje waar de tegenstander je niet ziet.
     {const f=G.p[b.foe];b.cx=(b.cx||0)-.4;if(f&&b.cx<=0&&!(b.cv>0)&&(p.hp+p.sh<50||p.rl>.6)){let bd=430,c=null;for(let i=0;i<46;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)],d=hyp(o[0]-p.x,o[1]-p.y);if(d<bd&&!sight(f,{x:o[0],y:o[1],h:o[2],cr:1}))bd=d,c=o}if(c){b.cv=rnd(2,3.4);b.cx=7;b.tx=c[0];b.ty=c[1];b.go=b.cv;b.hide=c}}}
     b.err=rnd(-.17,.17)*skill(G.p[b.foe]).e;b.side=rnd(-1,1);
@@ -234,11 +234,21 @@ function think(p,id,dt){
       else if(his.s===1&&!def)to(hx,hy,90);
       else if(def){if(b.go<=0||hyp(b.tx-hb[0],b.ty-hb[1])>330){b.go=rnd(3,7);for(let i=0;i<200;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)],d=hyp(o[0]-hb[0],o[1]-hb[1]);if(d<300&&d>90){b.tx=o[0];b.ty=o[1];break}}}}
       else{const ln=[0,-560,600][(n+Math.floor(G.t/40))%3],side=Math.sign(hx);if(ln&&his.s===0&&p.x*side<-120)to(0,ln);else to(hx,hy);b.rush=hyp(hx-p.x,hy-p.y)<170?1:0}}
-    else if(G.m){if(b.z===undefined||b.go<=0){const gr=(id.charCodeAt(id.length-1)+Math.floor(G.t/45))%2,w=[0,1].map(i=>(G.ow[i]===p.tm?.35:1.15)+(i===gr?.45:0)+rnd(0,.5)-hyp(ZONE[i][0]-p.x,ZONE[i][1]-p.y)/2600);b.z=w[0]>w[1]?0:1;b.go=rnd(5,10);const Z=ZONE[b.z];for(let i=0;i<300;i++){const o=M.nav.open[Math.floor(Math.random()*M.nav.open.length)];if(hyp(o[0]-Z[0],o[1]-Z[1])<ZR*.85){b.tx=o[0];b.ty=o[1];break}}}}
+    else if(G.m){
+      // Ieder zijn eigen taak: twee naar plein A, twee naar plein B, de rest zoekt de flanken op. Zo klontert niemand samen.
+      const M8=Object.keys(G.p).filter(k=>isBot(k)&&G.p[k].tm===p.tm),n=M8.indexOf(id),job=n<2?0:n<4?1:2,open=M.nav.open,any=f=>{for(let i=0;i<400;i++){const o=open[Math.floor(Math.random()*open.length)];if(f(o)){b.tx=o[0];b.ty=o[1];return 1}}};
+      if(b.job!==job){b.job=job;b.go=0;b.via=1}
+      if(b.go<=0||hyp(b.tx-p.x,b.ty-p.y)<50&&b.via){const lead=n%2===0;
+        if(job<2){const Z=ZONE[job],ours=G.ow[job]===p.tm,far=hyp(Z[0]-p.x,Z[1]-p.y)>700;
+          // Eerst over je eigen baan naar voren, dan pas het plein op.
+          if(b.via&&far){b.via=0;b.go=9;any(o=>hyp(o[0]-Z[0],o[1]-Z[1])<620&&hyp(o[0]-Z[0],o[1]-Z[1])>330&&(o[0]>Z[0])===(n%2>0))}
+          else{b.via=0;b.go=rnd(6,11);if(lead&&!ours)any(o=>hyp(o[0]-Z[0],o[1]-Z[1])<ZR*.85);else any(o=>{const d=hyp(o[0]-Z[0],o[1]-Z[1]);return d>(ours?190:90)&&d<(ours?470:ZR*.9)&&Object.keys(G.p).every(k=>k===id||G.p[k].tm!==p.tm||!G.p[k].bt||hyp((G.p[k].bt.tx||0)-o[0],(G.p[k].bt.ty||0)-o[1])>170)})}}
+        else{b.via=0;b.go=rnd(7,13);any(o=>hyp(o[0]-p.x,o[1]-p.y)>450&&Math.abs(o[0])<880&&ZONE.every(z=>hyp(o[0]-z[0],o[1]-z[1])>230))}}}
     else if(hyp(p.x-zx,p.y-zy)>zr){if(hyp(b.tx-zx,b.ty-zy)>zr)pick()}
     else if(b.go<=0){let best=700,f=0;M.loot.forEach((l,i)=>{const c=G.k[i];if(c==='.'||c==='c'||(c in KIND?p.w>0:c==='h'?p.hp>75:p.sh>60)||hyp(l[0]-zx,l[1]-zy)>zr)return;
         const d=hyp(l[0]-p.x,l[1]-p.y);if(d<best)best=d,f=1,b.tx=l[0],b.ty=l[1]});
       if(!f&&(hyp(b.tx-p.x,b.ty-p.y)<60||Math.random()<.02))pick()}
+    b.sx=b.sy=0;if(G.m&&!(b.cv>0)&&!b.rush)for(const k in G.p){const o=G.p[k],d=hyp(o.x-p.x,o.y-p.y);if(k!==id&&o.hp>0&&o.tm===p.tm&&d<150){const w=(1-d/150)*1.1/(d||1);b.sx+=(p.x-o.x)*w;b.sy+=(p.y-o.y)*w}}
     b.wp=route(p,b.tx,b.ty);
     if(hyp(p.vx,p.vy)<60&&b.st<-.6)b.st=rnd(.4,.9),b.sa=rnd(0,TAU),jump(p);
   }
@@ -251,7 +261,7 @@ function think(p,id,dt){
   // In dekking: bukken, herladen en even bijkomen.
   if(b.cv>0){b.cv-=dt;if(hyp(b.hide[0]-p.x,b.hide[1]-p.y)<34){dx=dy=0;p.cr=1;p.sp=0;if(!o)reload(p)}else if(!o)p.sp=1}
   if(b.st>0&&!(b.cv>0)){dx=Math.cos(b.sa);dy=Math.sin(b.sa)}
-  l=Math.max(1,hyp(dx,dy));p.ix=dx/l*.92;p.iy=dy/l*.92;let da=(aim-p.a)%TAU;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;p.a+=da*.14;
+  if(!(b.cv>0)){dx+=b.sx||0;dy+=b.sy||0}l=Math.max(1,hyp(dx,dy));p.ix=dx/l*.92;p.iy=dy/l*.92;let da=(aim-p.a)%TAU;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;p.a+=da*.14;
 }
 function step(dt,host){
   G.t+=dt;const z=storm(G.ph===1?G.t:0),ids=Object.keys(G.p);
@@ -386,7 +396,7 @@ async function enter(c,pub=false){
   if(busy)return;busy=true;openR=pub;watching(false);$('msg').textContent='Verbinden…';
   try{
     await Promise.race([lobbyP,new Promise(r=>setTimeout(r,12000))]);if(!lobby)throw 0;
-    const r=await lobby.join('storm8-'+c.toLowerCase());
+    const r=await lobby.join('storm9-'+c.toLowerCase());
     G=fresh(0);again=false;seen={};bad={};lastSt=null;lastHost='';sent='';ready=false;first=true;hosting=false;shots=[];shotN=0;joinedAt=Date.now();joinT=performance.now();
     await r.presence({n:myName(),c:color,ht:set.ht,lw:set.lw,lv:level()[0],ix:0,iy:0,a:0,b:0,f:0,g:cG,r:cR,u:cJ,q:cQ,e:cN,v:cV,y:cT,ag:0,sp:0,cr:0,vis:!document.hidden,rdy:false,j:joinedAt,st:null});
     room=r;code=c;try{location.hash='kamer-'+c.toLowerCase()}catch{}
@@ -403,7 +413,7 @@ addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
 // foot: welk wapen in welk vak zit. pend: draaibeweging die nog verwerkt moet worden, zo blijft kijken vloeiend.
 let rot=false;const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
 let slot=0,foot=[-1,-1],duck=false,inX=0,inY=0,fire=false,yaw=0,tilt=.16,mouse={d:false,z:false},L=null,A=null,scope=false,touch=matchMedia('(pointer:coarse)').matches,autoRun=false,hopB=0;
-const keys=new Set(),btns=new Set(),pend=[0,0];let slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0;
+const keys=new Set(),btns=new Set(),pend=[0,0];let slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0,lookT=0;
 const DIR={ArrowUp:[1,0],KeyW:[1,0],ArrowDown:[-1,0],KeyS:[-1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
 const buzz=n=>{if(touch&&!calm.matches)try{navigator.vibrate?.(n)}catch{}};
 const grab=()=>{const p=G.p[me];if(!p)return;cG++;if(!room||hosting)take(p)},rel=()=>{const p=G.p[me];if(p){cR++;reload(p)}},
@@ -450,26 +460,27 @@ function assist(dt){
   fric=1;foe=null;snapA=Math.max(0,snapA-dt);const p=G.p[me];if(!touch||!set.a||!playing||!p||p.hp<=0)return;
   const o=camera.position,tl=tilt-kick,rg=range(p.w)*1.05;let best=1;
   for(const k in G.p){const q=G.p[k];if(k===me||q.hp<=0||!foes(me,k)||hyp(q.x-p.x,q.y-p.y)>rg||inBush(q)>=0&&!(q.seen>0))continue;
-    const dx=q.x-o.x,dy=q.y-o.z,d=hyp(dx,dy),ay=wrap(Math.atan2(dy,dx)-yaw),ap=Math.atan2(o.y-q.h-(q.cr?32:54),d)-tl,m=hyp(ay,ap*.8)/Math.atan2(snapA>0?130:74,d);
+    const dx=q.x-o.x,dy=q.y-o.z,d=hyp(dx,dy),ay=wrap(Math.atan2(dy,dx)-yaw),ap=Math.atan2(o.y-q.h-(q.cr?32:54),d)-tl,m=hyp(ay,ap*.8)/Math.atan2(snapA>0?p.w===3?60:84:56,d);
     if(m<best&&sight(p,q)){best=m;foe={ay,ap,m,d}}}
-  if(!foe)return;fric=mix(.5,1,foe.m);
-  const rate=(snapA>0?13:btns.size||fire?5.5:scope?3.5:L&&foe.m<.6?1.2:0)*(1-foe.m*.5),k=1-Math.exp(-rate*dt);
+  if(!foe)return;fric=mix(.55,1,foe.m);
+  const own=performance.now()-lookT<260,rate=(snapA>0?p.w===3?4:7:!own?0:p.w===3?.7:btns.size||fire?1.5:scope?1.2:.6)*(1-foe.m*.5),k=1-Math.exp(-rate*dt);
   if(Math.abs(foe.ay)*foe.d>7)yaw=(yaw+foe.ay*k)%TAU;if(Math.abs(foe.ap)*foe.d>30)tilt=clamp(tilt+foe.ap*k*.7,-.7,1.1);
 }
 // Waar kijkt het vizier naar? Volg de blik van de camera tot hij iets raakt.
 function aim(p){
-  const tl=tilt-kick,cf=Math.cos(tl),dx=Math.cos(yaw)*cf,dy=Math.sin(yaw)*cf,dh=-Math.sin(tl),o=camera.position,s0=hyp(o.x-p.x,o.z-p.y)+20,p0=touch?20:3;let x,y,h,s=s0,hit=null,pad=p0;
-  for(;s<3000;s+=s<900?10:14){x=o.x+dx*s;y=o.z+dy*s;h=o.y+dh*s;if(h<=0||solid(x,y,1,h))break;pad=p0+s*.006;
+  const tl=tilt-kick,cf=Math.cos(tl),dx=Math.cos(yaw)*cf,dy=Math.sin(yaw)*cf,dh=-Math.sin(tl),o=camera.position,s0=hyp(o.x-p.x,o.z-p.y)+20,p0=touch?p.w===3?2:6:3;let x,y,h,s=s0,hit=null,pad=p0;
+  for(;s<3000;s+=s<900?10:14){x=o.x+dx*s;y=o.z+dy*s;h=o.y+dh*s;if(h<=0||solid(x,y,1,h))break;pad=p0+(touch&&p.w!==3?s*.003:0);
     for(const k in G.p){const q=G.p[k];if(k!==me&&q.hp>0&&foes(me,k)&&hyp(q.x-x,q.y-y)<R+pad&&h>q.h-pad&&h<q.h+tall(q)+pad){hit=q;break}}if(hit)break}
   onFoe=hit&&(inBush(hit)<0||hit.seen>0)&&hyp(hit.x-p.x,hit.y-p.y)<range(p.w)?hit:null;
-  if(hit&&touch){x=hit.x;y=hit.y;h=clamp(h,hit.h+24,hit.h+tall(hit)-9)}
+  // Net naast het lijf? Dan schuift het schot hooguit tot de rand. Richten doe je zelf.
+  if(hit){const px=-dy/(cf||1),py=dx/(cf||1),q=(hit.x-o.x)*px+(hit.y-o.z)*py,e=clamp(-q,-R*.8,R*.8);x=hit.x+px*e;y=hit.y+py*e;if(touch)h=clamp(h,hit.h+6,hit.h+tall(hit)-6)}
   const ex=x-p.x,ey=y-p.y,d=hyp(ex,ey);p.ad=Math.round(d);
   // Sta je achter een kist waar je overheen kijkt, dan schiet je er ook overheen in plaats van erin.
   p.lf=0;if(d>70&&hit){const clear=()=>{const g=p.h+gunH(p);for(let i=30;i<d-R;i+=12)if(solid(p.x+ex*i/d,p.y+ey*i/d,1,g+(h-g)*i/d))return false;return true};if(!clear()){p.lf=26;if(!clear())p.lf=0}}
   if(d<70){p.a=yaw;p.b=-tl}else{p.a=Math.atan2(ey,ex);p.b=Math.atan2(h-p.h-gunH(p),d)}
 }
 function readInput(dt){
-  const share=1-Math.exp(-75*dt);for(const i of[0,1]){const v=pend[i]*share;pend[i]-=v;if(i)tilt=clamp(tilt+v,-.7,1.1);else yaw=(yaw+v)%TAU}
+  if(Math.abs(pend[0])+Math.abs(pend[1])>.0015)lookT=performance.now();const share=1-Math.exp(-75*dt);for(const i of[0,1]){const v=pend[i]*share;pend[i]-=v;if(i)tilt=clamp(tilt+v,-.7,1.1);else yaw=(yaw+v)%TAU}
   let f=0,r=0;for(const k of keys)if(DIR[k]){f+=DIR[k][0];r+=DIR[k][1]}
   if(L){f=-(L.y-L.oy)/46;r=(L.x-L.ox)/46;if(hyp(f,r)<.16)f=r=0}else if(autoRun)f=1;
   const l=hyp(f,r);if(l>1){f/=l;r/=l}const now=performance.now();if(keys.has('Space')){duck=false;hop()}else if(hopB>now){duck=false;tryHop()}
@@ -569,11 +580,11 @@ function killed(name,id,w){streak=streakT>0?streak+1:1;streakT=6;const L=medals(
   if(epic){slo=slo0=streak>2?.7:.5;beep(74,.7,'sine',26,.9);noise(.5,500,.3,'lowpass',0,.9);[1568,2093,2637,3136].forEach((f,i)=>setTimeout(()=>beep(f,.5,'sine',f*1.002,.05,0,.7),60+i*55));buzz([30,40,70,40,90]);const e=$('kx');e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';
     const q=G.p[id];if(q){puff(q.x,q.y,26,glow('#ffc83a',3),q.h+50,1.8);const a=Math.atan2(q.y-cam.y,q.x-cam.x);for(let i=0;i<14&&bits.length<215;i++)bits.push({x:q.x,y:q.y,h:q.h+55,vx:Math.cos(a+rnd(-.5,.5))*rnd(200,520),vy:Math.sin(a+rnd(-.5,.5))*rnd(200,520),vh:rnd(60,300),l:rnd(.3,.6),z:1,k:1,col:glow('#ffe08a',5)})}}
   if(streak>2)speak('multi',3);else if(epic)speak('doel',1);gain(x,L.length?L[0][0].toLowerCase():'uitgeschakeld');
-  const e=$('kill');e.innerHTML='<div class="kt">'+icon('skull')+'<b></b></div><div class="km"></div>';e.querySelector('b').textContent=name;e.querySelector('.km').append(...L.slice(0,3).map((m,i)=>{const o=document.createElement('span');o.textContent=m[0];o.className='r'+m[2];o.style.animationDelay=.08+i*.1+'s';return o}));
-  e.classList.toggle('epic',epic);e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';killT=performance.now()+(epic?2900:2100)}
+  const e=$('kill');e.innerHTML='<div class="kt">'+icon('skull')+'<b></b></div><div class="km"></div>';e.querySelector('b').textContent=name;e.querySelector('.km').append(...L.slice(0,2).map((m,i)=>{const o=document.createElement('span');o.textContent=m[0];o.className='r'+m[2];o.style.animationDelay=.08+i*.1+'s';return o}));
+  e.classList.toggle('epic',epic);e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';killT=performance.now()+(epic?1900:1300)}
 // Vertraging: oefen je alleen, dan vertraagt het hele spel. Online alleen de effecten, want daar loopt de tijd voor iedereen gelijk.
 const sloK=()=>slo>0&&!calm.matches?mix(.25,1,clamp(1-slo/(slo0*.55),0,1)):1;
-function sprees(now){for(const id in G.p){const n=G.p[id].st||0,o=st0[id]||0;if(n!==o){st0[id]=n;const k=n>=8&&(n-8)%4===0?8:n;if(n>o&&SPREE[k]){if(id===me){const e=$('spr');e.innerHTML=`<b>${SPREE[k]}</b><span>${n} op rij: ${{3:'schild en granaat erbij',5:'turbo!',8:'turbo en vol schild!'}[k]}</span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';spT=now+2600;if(k>3)speak('power',2);[392,523,659,784,1047].slice(0,k===3?3:5).forEach((f,i)=>setTimeout(()=>beep(f,.35,'sawtooth',f,.06,0,.4),i*70));buzz([20,30,20,30,60])}
+function sprees(now){for(const id in G.p){const n=G.p[id].st||0,o=st0[id]||0;if(n!==o){st0[id]=n;const k=n>=8&&(n-8)%4===0?8:n;if(n>o&&SPREE[k]){if(id===me){const e=$('spr');e.innerHTML=`<b>${SPREE[k]}</b><span>${n} op rij: ${{3:'schild en granaat erbij',5:'turbo!',8:'turbo en vol schild!'}[k]}</span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';spT=now+1900;if(k>3)speak('power',2);[392,523,659,784,1047].slice(0,k===3?3:5).forEach((f,i)=>setTimeout(()=>beep(f,.35,'sawtooth',f,.06,0,.4),i*70));buzz([20,30,20,30,60])}
       else if(k>3)toast(`${info(id).n} is ${k===5?'onstuitbaar':'een legende'}!`+(foes(me,id)?' Wie stopt dit?':''),now,2400)}}}for(const id in st0)if(!G.p[id])delete st0[id];if(spT&&now>spT){spT=0;$('spr').hidden=true}$('turbo').style.opacity=G.p[me]?.hp>0&&G.p[me].tu>0&&G.ph===1?Math.min(1,G.p[me].tu/1.5):0}
 let spT=0;
 let killT=0;
