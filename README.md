@@ -23,6 +23,10 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 | Granaat gooien | G | Granaatknop |
 | Mes | V | Mesknop, verschijnt vlak bij een tegenstander |
 
+**Knappe acties** geven een naam in beeld en extra punten: kopschot, ver schot, uit de lucht, tijdens een slide, met je mes, met een granaat, snelle sniper, laatste kogel, op het nippertje, wraak, vlagdrager gestopt, reeks gestopt en dubbel tot vijfvoudig.
+
+**Op rij** zonder zelf te sneuvelen: 3 geeft schild en een granaat, 5 geeft turbo (sneller rennen en herladen), 8 geeft langer turbo en een vol schild. Vanaf 5 ziet iedereen wie je bent. Na afloop zie je het moment van het potje terug; tik om het over te slaan.
+
 Je verdient ervaring met uitschakelen, veroveren en winnen. Hogere niveaus geven nieuwe hoeden. Dit wordt op je eigen toestel bewaard. In teamspellen kies je zelf met welk wapen je begint.
 
 Onder **Online** zie je alle open kamers. Zet "Iedereen mag meedoen" uit voor een kamer die alleen via je link te vinden is. Op een telefoon speel je altijd liggend, ook als het scherm niet meedraait.
@@ -36,10 +40,14 @@ Een vaste stad met twee pleinen (A en B), een midden, een lange laan, een korte 
 - `index.html`: de pagina en de vormgeving
 - `game.js`: spelregels, bots, besturing en 3D-weergave
 - `net.js`: de online verbinding
-- `lib/`: three.js r128 en supabase-js 2.121.0 (beide MIT)
+- `lib/`: three.js r128 en supabase-js 2.121.0 (beide MIT), en `geluid.js` met geluidsopnames (CC0, vrij te gebruiken)
 
 Er is geen bouwstap: elke webserver kan de map tonen. Lokaal: `python3 -m http.server`.
 
 Een speler in de kamer is de host en beslist over treffers en de storm. Valt die weg, dan neemt een ander het over. Supabase Realtime brengt spelers met elkaar in contact; daarna praten ze rechtstreeks via WebRTC. Lukt dat niet, dan loopt het verkeer op een laag tempo via Supabase. De sleutel in `net.js` is een publieke sleutel van een project zonder tabellen.
 
 Spelers in dezelfde kamer kunnen technisch elkaars IP-adres zien, ook in een open kamer waar onbekenden binnenkomen. Wil je dat niet, maak dan een kamer zonder "Iedereen mag meedoen" en deel de link alleen met mensen die je vertrouwt.
+
+## Geluid
+
+Alle opnames zijn CC0 (vrij te gebruiken, naamsvermelding niet verplicht), met dank aan: *The Free Firearm Sound Library* (wapens), *Voiceover Pack: Fighter* van Kenney en *Voiceover Pack 40+ lines* met de stem van Jeffrey M. Smith (omroeper), *100 CC0 SFX #2* (klikken en treffers) en *Fantozzi's Footsteps* (voetstappen), allemaal via OpenGameArt.org. De overige geluiden en de muziek maakt het spel zelf.
