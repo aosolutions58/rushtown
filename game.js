@@ -19,7 +19,7 @@ const STORM=[[20,20,1050,4],[14,20,620,6],[12,16,290,10],[8,20,0,16]];
 
 /* ---------- instellingen en statistiek ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage[k]||'{}')}}catch{return d}},store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1,lw:1,ht:0,mu:true,cd:1}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2,3].includes(set.b))set.b=1;
+const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1,lw:1,ht:0,mu:true,cd:1,op:true}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2,3].includes(set.b))set.b=1;
 if(![0,1,2].includes(set.gm))set.gm=1;if(![1,2,3].includes(set.lw))set.lw=1;if(!(set.ht>=0&&set.ht<7))set.ht=0;if(!Number.isFinite(tot.x))tot.x=tot.k*10+tot.w*50+tot.n*20;
 // Ervaring: elk niveau vraagt iets meer dan het vorige en geeft om de zoveel tijd een nieuwe hoed.
 const HATS=[['Pet',1],['Bril',1],['Band',1],['Cowboy',2],['Muts',4],['Leger',6],['Kroon',10]];
@@ -301,12 +301,12 @@ function step(dt,host){
   }
 }
 function restart(){const en=G.en,tm={};for(const k in G.p)if(k[0]!=='~')tm[k]=G.p[k].tm;G=fresh(1,G.m);G.en=en;roster(true,tm)}
-const pack=()=>({m:G.m,sc:G.sc.map(v=>+v.toFixed(2)),cp:G.cp.map(Math.round),ow:G.ow,...(G.m===2?{fl:G.fl.map(f=>[f.s,Math.round(f.x),Math.round(f.y),Math.round(f.h),Math.round(f.t*10),f.c])}:{}),ph:G.ph,t:+G.t.toFixed(2),sd:G.sd,k:G.k,e:G.e,s:shots,p:Object.fromEntries(Object.entries(G.p).map(([k,p])=>
+const pack=()=>({m:G.m,op:openR?1:0,sc:G.sc.map(v=>+v.toFixed(2)),cp:G.cp.map(Math.round),ow:G.ow,...(G.m===2?{fl:G.fl.map(f=>[f.s,Math.round(f.x),Math.round(f.y),Math.round(f.h),Math.round(f.t*10),f.c])}:{}),ph:G.ph,t:+G.t.toFixed(2),sd:G.sd,k:G.k,e:G.e,s:shots,p:Object.fromEntries(Object.entries(G.p).map(([k,p])=>
   [k,[p.x,p.y,p.vx,p.vy,p.a*100,Math.ceil(p.hp),Math.ceil(p.sh),p.w,p.am,p.rl*10,p.k,p.pl,p.f,p.h,p.vh,p.b*100,p.sp,p.cr,p.o,p.oa,p.tm,p.d,p.rs*10,p.iv*10,p.ng,p.cp].map(Math.round)]))});
 function adopt(s){
   if(!s||typeof s!=='object'||!s.p||typeof s.p!=='object'||!Array.isArray(s.e)||!Array.isArray(s.s))return;
   const sd=num(s.sd)|0,neu=sd!==G.sd;if(neu){M=island(sd);G.sd=sd;B=[];G.p={}}
-  G.m=clamp(num(s.m)|0,0,2);if(Array.isArray(s.fl))G.fl=[0,1].map(i=>{const f=Array.isArray(s.fl[i])?s.fl[i]:[];return{s:clamp(num(f[0])|0,0,2),x:num(f[1]),y:num(f[2]),h:num(f[3]),t:num(f[4])/10,c:String(f[5]||'')}});for(const[k,a,b]of[['sc',0,999],['cp',-100,100],['ow',-1,1]])if(Array.isArray(s[k]))G[k]=[0,1].map(i=>clamp(num(s[k][i]),a,b));
+  openR=!!s.op;G.m=clamp(num(s.m)|0,0,2);if(Array.isArray(s.fl))G.fl=[0,1].map(i=>{const f=Array.isArray(s.fl[i])?s.fl[i]:[];return{s:clamp(num(f[0])|0,0,2),x:num(f[1]),y:num(f[2]),h:num(f[3]),t:num(f[4])/10,c:String(f[5]||'')}});for(const[k,a,b]of[['sc',0,999],['cp',-100,100],['ow',-1,1]])if(Array.isArray(s[k]))G[k]=[0,1].map(i=>clamp(num(s[k][i]),a,b));
   G.ph=clamp(num(s.ph)|0,0,2);const t=Math.max(-LEAD,num(s.t));G.t=Math.abs(t-G.t)>1?t:mix(G.t,t,.1);
   G.k=String(s.k).slice(0,M.loot.length).padEnd(M.loot.length,'.').replace(/[^pmsrhac.]/g,'.');
   G.e=s.e.slice(-4).filter(Array.isArray).map(e=>[num(e[0]),String(e[1]),String(e[2]),clamp(num(e[3])|0,-1,5)]);G.en=Math.max(0,...G.e.map(e=>e[0]));
@@ -349,7 +349,7 @@ function net(now){
   if(!ready&&(lastSt||now-joinT>3000)){ready=true;say({rdy:true})}
   for(const id in who){const w=who[id],p=G.p[id];if(id===me||!p)continue;p.ix=w.ix;p.iy=w.iy;p.a=w.a;p.b=w.b;p.f=w.f;p.sp=w.sp;p.cr=w.cr;p.z=w.z;p.ad=w.ad;
     const o=seen[id];if(o&&o.u!==w.u)jump(p);if(o&&o.v!==w.v)stab(p,id,false);if(o&&hosting&&o.e!==w.e)lob(p,id,true);if(o&&hosting&&o.y!==w.y)other(id);if(o&&hosting){if(o.g!==w.g)take(p);if(o.r!==w.r)reload(p);if(o.q!==w.q)swap(p)}w.hn=Math.max(o?.hn||0,...w.hs.map(h=>h[0]));if(o&&hosting)for(const[n,k,d,g]of w.hs){const q=G.p[k];if(n>o.hn&&q&&k!==id&&foes(id,k)&&hyp(q.x-p.x,q.y-p.y)<[range(p.w)*1.3+200,1700,260][g])hurt(q,k,d,id,g)}seen[id]=w}
-  const p=G.p[me];if(!p)return;
+  notice(hosting&&ready&&openR);const p=G.p[me];if(!p)return;
   const o={ix:+inX.toFixed(2),iy:+inY.toFixed(2),a:+p.a.toFixed(3),b:+p.b.toFixed(3),f:fire?1:0,g:cG,r:cR,u:cJ,q:cQ,e:cN,v:cV,y:cT,ad:p.ad||0,ag:again?1:0,sp:p.sp,cr:p.cr,z:p.z||0,hs:hosting?[]:hits.map(h=>[h[0],h[1],+h[2].toFixed(1),h[4]||0])},s=JSON.stringify(o);
   if(s!==sent&&now-sentAt>(inClaude?45:32)){sent=s;sentAt=now;say(o)}
   if(hosting&&now-tx>(inClaude?50:32)){tx=now;say({st:pack()})}
@@ -377,8 +377,10 @@ function roster(all,tm){
 }
 // In een teamgevecht is jouw team altijd blauw en de tegenstander altijd rood.
 const side=id=>playing&&G.m&&G.p[id]?G.p[id].tm===(G.p[me]?.tm||0)?2:0:undefined,info=id=>id[0]==='~'?{n:BOTS[+id[1]]||'Bot',c:side(id)??(+id[1]*3+1)%8,ht:+id[1]*2%7}:{...(who[id]||{n:'Speler',c:7}),...(side(id)===undefined?{}:{c:side(id)})};
-async function enter(c){
-  if(busy)return;busy=true;$('msg').textContent='Verbinden…';
+// Open kamers staan in de lijst voor iedereen. Dat onthoudt de kamer zelf, zodat het blijft kloppen als de host wisselt.
+let openR=false;const notice=on=>{if(!inClaude)window.stormNet?.show(on?{c:code,n:myName(),p:Object.keys(who).length,m:G.m,h:G.ph}:null)};
+async function enter(c,pub=false){
+  if(busy)return;busy=true;openR=pub;watching(false);$('msg').textContent='Verbinden…';
   try{
     await Promise.race([lobbyP,new Promise(r=>setTimeout(r,12000))]);if(!lobby)throw 0;
     const r=await lobby.join('storm7-'+c.toLowerCase());
@@ -390,12 +392,13 @@ async function enter(c){
   busy=false;
 }
 function begin(){playing=true;$('menu').hidden=true;$('hud').hidden=false;$('kill').hidden=true;$('code').hidden=!room;$('code').innerHTML=icon('invite');$('code').classList.toggle('t',inClaude);if(inClaude)$('code').append(code);$('msg').textContent='';evN=null;feed=[];lastHp=100;lastPh=-1;
-  document.activeElement?.blur();audio();$('full').hidden=!touch||!document.fullscreenEnabled||!!document.fullscreenElement;foot=[-1,-1];slot=0;if(touch&&H>W)setTimeout(()=>playing&&toast('Tip: draai je telefoon, dan zie je meer',performance.now(),3500),3000);if(!room){me='me';who={me:{n:myName(),c:color,ht:set.ht,lv:level()[0]}};G=fresh(1)}}
-function leave(){const r=room;room=null;playing=false;me='me';code='';podL=null;hosting=true;who={};G=fresh(0);fire=mouse.d=mouse.z=scope=duck=autoRun=false;btns.clear();L=A=null;document.exitPointerLock?.();r?.leave().catch(()=>{});try{location.hash=''}catch{}$('menu').hidden=false;$('hud').hidden=true;$('make').textContent='Met vrienden';$('make').classList.remove('inv');$('make').onclick=mk;stat()}
+  document.activeElement?.blur();audio();$('full').hidden=!touch||!document.fullscreenEnabled||!!document.fullscreenElement;foot=[-1,-1];slot=0;if(!room){me='me';who={me:{n:myName(),c:color,ht:set.ht,lv:level()[0]}};G=fresh(1)}}
+function leave(){notice(false);const r=room;room=null;playing=false;me='me';code='';podL=null;hosting=true;who={};G=fresh(0);fire=mouse.d=mouse.z=scope=duck=autoRun=false;btns.clear();L=A=null;document.exitPointerLock?.();r?.leave().catch(()=>{});try{location.hash=''}catch{}$('menu').hidden=false;$('hud').hidden=true;$('inv').hidden=true;stat()}
 addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
 
 /* ---------- besturing ---------- */
 // foot: welk wapen in welk vak zit. pend: draaibeweging die nog verwerkt moet worden, zo blijft kijken vloeiend.
+let rot=false;const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
 let slot=0,foot=[-1,-1],duck=false,inX=0,inY=0,fire=false,yaw=0,tilt=.16,mouse={d:false,z:false},L=null,A=null,scope=false,touch=matchMedia('(pointer:coarse)').matches,autoRun=false,hopB=0;
 const keys=new Set(),btns=new Set(),pend=[0,0];let slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0;
 const DIR={ArrowUp:[1,0],KeyW:[1,0],ArrowDown:[-1,0],KeyS:[-1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
@@ -410,8 +413,8 @@ addEventListener('keydown',e=>{if(!playing)return;if(DIR[e.code]||e.code==='Spac
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();btns.clear();mouse.d=mouse.z=false;L=A=null});
 const cv=$('cv'),turn=(dx,dy,k)=>{k*=set.m;yaw=(yaw+dx*k)%TAU;tilt=clamp(tilt+dy*k,-.7,1.1)},locked=()=>document.pointerLockElement===cv;
 // Vinger: langzaam slepen is precies, snel vegen draait verder door.
-const swipe=(s,e)=>{const dx=e.clientX-s.x,dy=e.clientY-s.y,dt=Math.max(4,e.timeStamp-(s.t||0)),v=hyp(dx,dy)/dt,k=(scope?G.p[me]?.w===3?.0017:.003:.0048)*(1+clamp((v-.35)*.55,0,.9))*fric*set.m;pend[0]+=dx*k;pend[1]+=dy*k*.8;s.x=e.clientX;s.y=e.clientY;s.t=e.timeStamp};
-const press=e=>({id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,t:e.timeStamp});
+const swipe=(s,e)=>{const dx=px(e)-s.x,dy=py(e)-s.y,dt=Math.max(4,e.timeStamp-(s.t||0)),v=hyp(dx,dy)/dt,k=(scope?G.p[me]?.w===3?.0017:.003:.0048)*(1+clamp((v-.35)*.55,0,.9))*fric*set.m;pend[0]+=dx*k;pend[1]+=dy*k*.8;s.x=px(e);s.y=py(e);s.t=e.timeStamp};
+const press=e=>({id:e.pointerId,ox:px(e),oy:py(e),x:px(e),y:py(e),t:e.timeStamp});
 addEventListener('wheel',e=>{if(playing&&(locked()||e.target===cv)&&performance.now()-swapT>-350)sw()},{passive:true});
 // Telefoons: geen dubbeltik-zoom, geen vergrootglas, geen tekstselectie. Knoppen krijgen hun klik bij het loslaten.
 for(const el of[$('hud'),cv])el.addEventListener('touchstart',e=>{if(!e.target.closest?.('claude-share')&&e.cancelable)e.preventDefault()},{passive:false});
@@ -426,11 +429,11 @@ cv.addEventListener('pointerdown',e=>{if(!playing)return;
     if(!locked()){try{cv.requestPointerLock()?.catch?.(()=>{})}catch{}}
     try{cv.setPointerCapture(e.pointerId)}catch{}
     if(e.button===2)mouse.z=true;else if(e.button===0)mouse.d=true;return}
-  touch=true;try{cv.setPointerCapture(e.pointerId)}catch{}const s=press(e);if(e.clientX<W*.42){if(!L){L=s;autoRun=false}}else A??=s});
+  touch=true;try{cv.setPointerCapture(e.pointerId)}catch{}const s=press(e);if(px(e)<W*.42){if(!L){L=s;autoRun=false}}else A??=s});
 addEventListener('mousemove',e=>{if(playing&&(locked()||e.buttons&&e.target===cv))turn(e.movementX,e.movementY,mouse.z?(G.p[me]?.w===3?.0007:.0014):.0024)});
 addEventListener('mousedown',e=>{if(locked()){if(e.button===2)mouse.z=true;if(e.button===0)mouse.d=true}});
 addEventListener('mouseup',e=>{if(e.button===2)mouse.z=false;if(e.button===0)mouse.d=false});
-cv.addEventListener('pointermove',e=>{if(L?.id===e.pointerId){L.x=e.clientX;L.y=e.clientY;const l=hyp(L.x-L.ox,L.y-L.oy);if(l>78){L.ox=L.x-(L.x-L.ox)/l*78;L.oy=L.y-(L.y-L.oy)/l*78}}if(A?.id===e.pointerId)swipe(A,e)});
+cv.addEventListener('pointermove',e=>{if(L?.id===e.pointerId){L.x=px(e);L.y=py(e);const l=hyp(L.x-L.ox,L.y-L.oy);if(l>78){L.ox=L.x-(L.x-L.ox)/l*78;L.oy=L.y-(L.y-L.oy)/l*78}}if(A?.id===e.pointerId)swipe(A,e)});
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(L?.id===e.pointerId){autoRun=t==='pointerup'&&L.oy-L.y>70&&Math.abs(L.x-L.ox)<34;L=null}if(A?.id===e.pointerId)A=null});
 // Elke actieknop: werkt direct bij aanraken, en je kunt vanaf de knop doorslepen om te kijken.
 const DO={fire:0,fire2:0,jump:hop,nade:lobIt,knife:stabIt,rel,duck:()=>{duck=!duck},zoom:()=>aimOn(!scope)};
@@ -556,7 +559,10 @@ const rgb=k=>new T.Color(k).convertSRGBToLinear(),HAZE=rgb('#a9d6f2'),STORMC=rgb
 scene.fog=new T.Fog(HAZE.clone(),1000,3600);
 const hemi=new T.HemisphereLight(rgb('#a9c2ff'),rgb('#c08f62'),.95),sun=new T.DirectionalLight(rgb(HIGH?'#ffdca0':'#ffe8c2'),HIGH?2.25:1.95);scene.add(hemi,sun,sun.target);
 if(SHAD){gl.shadowMap.enabled=true;gl.shadowMap.type=HIGH?T.PCFSoftShadowMap:T.PCFShadowMap;sun.castShadow=true;const q=HIGH?750:420;sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5}
-let scale=HIGH?1:.85;const size=()=>{W=innerWidth;H=innerHeight;const pr=Math.min(2,devicePixelRatio||1);gl.setPixelRatio(POST?pr:pr*scale);gl.setSize(W,H,false);post?.size(W*pr*scale,H*pr*scale);camera.aspect=W/H;camera.updateProjectionMatrix()};
+let scale=HIGH?1:.85;
+// Altijd liggend: houd je de telefoon rechtop, dan draait de hele pagina een kwartslag mee. px en py geven dan de gedraaide plek van je vinger.
+const coarse=matchMedia('(pointer:coarse)').matches;
+const size=()=>{const iw=innerWidth,ih=innerHeight,el=document.documentElement;if(W&&document.activeElement?.matches?.('input[id=name],input[id=join]')&&(coarse&&rot?iw===H:iw===W))return;rot=coarse&&ih>iw;W=rot?ih:iw;H=rot?iw:ih;el.classList.toggle('rot',rot);el.classList.toggle('low',H<=500);el.classList.toggle('slim',!coarse&&W<=600);el.style.setProperty('--W',W+'px');el.style.setProperty('--H',H+'px');const pr=Math.min(2,devicePixelRatio||1);gl.setPixelRatio(POST?pr:pr*scale);gl.setSize(W,H,false);post?.size(W*pr*scale,H*pr*scale);camera.aspect=W/H;camera.updateProjectionMatrix()};
 const post=POST?(()=>{
   const cam2=new T.OrthographicCamera(-1,1,1,-1,0,1),sc=new T.Scene(),q=new T.Mesh(new T.PlaneGeometry(2,2));q.frustumCulled=false;sc.add(q);
   const o={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false},main=new T.WebGLMultisampleRenderTarget(4,4,{...o,depthBuffer:true,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)}),ao1=new T.WebGLRenderTarget(4,4,o),ao2=new T.WebGLRenderTarget(4,4,o),N=5,mip=Array.from({length:N},()=>new T.WebGLRenderTarget(4,4,o)),ray=new T.WebGLRenderTarget(4,4,o);
@@ -1074,11 +1080,19 @@ const NAMES=['Rood','Geel','Blauw','Paars','Roze','Bruin','Wit','Grijs'];
 $('colors').innerHTML=COL.map((x,i)=>`<button style="background:${x}" aria-label="${NAMES[i]}" aria-pressed="${i===color}"></button>`).join('');
 [...$('colors').children].forEach((b,i)=>b.onclick=()=>{color=i;[...$('colors').children].forEach((o,j)=>o.setAttribute('aria-pressed',i===j));keep()});
 $('name').oninput=keep;
-const mk=()=>enter(Array.from({length:4},()=>'BCDFGHJKLMNPRSTVWXZ'[Math.floor(Math.random()*19)]).join(''));
+const mk=()=>{lay();enter(Array.from({length:4},()=>'BCDFGHJKLMNPRSTVWXZ'[Math.floor(Math.random()*19)]).join(''),set.op&&!inClaude)};
+// Op Android kan de browser echt draaien en het hele scherm gebruiken. Andere telefoons krijgen de gedraaide pagina.
+async function lay(){if(!coarse||inClaude||!/Android/.test(navigator.userAgent)||!document.fullscreenEnabled||document.fullscreenElement)return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
+const MODEI=['crown','zones','flag'];
+function roomList(all){if($('rooms').hidden)return;const seen=new Set(),L=(all||[]).map(r=>({c:String(r?.c),n:String(r?.n||'').slice(0,14)||'Speler',p:clamp(num(r?.p)|0,1,MAX),m:clamp(num(r?.m)|0,0,2),h:num(r?.h)})).filter(r=>/^[BCDFGHJKLMNPRSTVWXZ]{4}$/.test(r.c)&&!seen.has(r.c)&&seen.add(r.c)).sort((a,b)=>(a.p>=MAX)-(b.p>=MAX)||b.p-a.p).slice(0,30);
+  $('lmsg').textContent=all===null?'De lijst laden lukt nu niet. Je kunt wel zelf een kamer maken.':all===undefined?'Kamers zoeken…':L.length?'':'Er is nu geen open kamer. Maak er zelf een!';
+  $('list').replaceChildren(...L.map(r=>{const l=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),k=document.createElement('button');l.innerHTML=icon(MODEI[r.m]);b.textContent='Kamer van '+r.n;s.textContent=`${MODE[r.m]}, ${r.p} van ${MAX}`+(r.h===0?', wacht op start':'');k.textContent=r.p>=MAX?'Vol':'Meedoen';k.disabled=r.p>=MAX;k.onclick=()=>{lay();enter(r.c)};d.append(b,s);l.append(d,k);return l}))}
+const watching=on=>{$('rooms').hidden=!on;$('lmsg').hidden=inClaude;if(on&&!inClaude){roomList();window.stormNet?window.stormNet.watch(roomList):roomList(null)}else window.stormNet?.watch?.(null)};
+$('online').onclick=()=>watching(true);$('rd').onclick=()=>watching(false);$('opn').checked=!!set.op;$('opn').onchange=e=>{set.op=e.target.checked;store('storm-set',set)};$('codes').hidden=!inClaude;$('opl').hidden=inClaude;
 $('make').onclick=mk;
-const joinIt=()=>{const v=$('join').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(v))enter(v);else $('msg').textContent='Een kamercode heeft vier letters.'};
+const joinIt=()=>{const v=$('join').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(v))enter(v);else $('lmsg').hidden=false,$('lmsg').textContent='Een kamercode heeft vier letters.'};
 $('go').onclick=joinIt;$('join').onkeydown=e=>{if(e.key==='Enter')joinIt()};
-$('solo').onclick=()=>begin();$('out').onclick=leave;$('take').onclick=e=>{e.target.blur();grab()};
+$('solo').onclick=()=>{lay();begin()};$('out').onclick=leave;$('take').onclick=e=>{e.target.blur();grab()};
 $('again').onclick=e=>{e.target.blur();again=true};$('team').onclick=e=>{e.currentTarget.blur();cT++;if(hosting)other(me);toast('Je wisselt van team',performance.now(),1500)};
 const modes=()=>{for(const n of[0,1,2])$('m'+n).setAttribute('aria-pressed',set.gm===n);};for(const n of[0,1,2])$('m'+n).onclick=()=>{set.gm=n;store('storm-set',set);modes()};modes();
 // Wapen kiezen: in het menu en terwijl je wacht tot je terugkomt.
@@ -1104,7 +1118,7 @@ $('code').onclick=async e=>{e.target.blur();const now=()=>performance.now();
   if(!inClaude&&touch&&navigator.share){try{await navigator.share({title:'Rushtown',text:'Speel mee in Rushtown!',url:linkTo()});return}catch(x){if(x.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(inClaude?code:linkTo());toast(inClaude?'Code gekopieerd':'Link gekopieerd, stuur hem naar je vrienden',now())}catch{toast('Kamercode: '+code,now(),6000)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({code,n:$('name').value,j:$('join').value}));
-const boot=d=>{if(d?.n)$('name').value=d.n;const h=/^#kamer-([a-z]{4})$/.exec(location.hash);$('join').value=d?.j||(h?h[1].toUpperCase():'');if(h&&!inClaude){$('make').textContent='Doe mee met '+h[1].toUpperCase();$('make').classList.add('inv');$('make').onclick=()=>enter(h[1].toUpperCase())}if(d?.code)enter(d.code)};
+const boot=d=>{if(d?.n)$('name').value=d.n;const h=/^#kamer-([a-z]{4})$/.exec(location.hash);$('join').value=d?.j||(h?h[1].toUpperCase():'');if(h&&!inClaude){$('inv').hidden=false;$('inv').onclick=()=>{lay();enter(h[1].toUpperCase())}}if(d?.code)enter(d.code)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.__g=()=>({G,me,hosting,M,step,B,look:(y,t)=>{yaw=y;tilt=t;pend[0]=pend[1]=0},cam:()=>({x:camera.position.x,y:camera.position.z,h:camera.position.y,d:cam.d,yaw,tilt}),dbg:()=>({foe,onFoe:!!onFoe,fire,scope,duck,autoRun,slot,foot,scale,ac:ac?.state}),gl,room,post:POST});
 requestAnimationFrame(tick);

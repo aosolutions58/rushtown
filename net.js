@@ -109,5 +109,31 @@ window.stormNet = (() => {
       });
     });
   }
-  return { join };
+
+  // De lijst met open kamers: elke host zet zijn kamer erin, het startscherm kijkt mee. Valt een host weg, dan verdwijnt zijn regel vanzelf.
+  let list = null, ready = false, cb = null, info = null, sentI = '', sentT = 0, timer = 0, idle = 0, closing = false;
+  const key = newId();
+  const emit = () => cb?.(ready ? Object.values(list.presenceState()).flat() : undefined);
+  function tell() {
+    if (!ready) return; const s = JSON.stringify(info); if (s === sentI) return;
+    // Hooguit eens per drie seconden, ruim onder de gratis grens.
+    const rest = sentT + 3000 - performance.now(); if (info && rest > 0) { timer ||= setTimeout(() => { timer = 0; tell() }, rest); return }
+    sentI = s; sentT = performance.now(); (info ? list.track(info) : list.untrack()).catch(() => { sentI = '' });
+  }
+  function sync() {
+    if (closing) return;
+    if ((cb || info) && !list) {
+      client ??= supabase.createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+      sentI = 'null'; const ch = list = client.channel('rushtown-kamers-7', { config: { presence: { key } } });
+      ch.on('presence', { event: 'sync' }, () => list === ch && emit()).subscribe(st => {
+        if (list !== ch) return;
+        if (st === 'SUBSCRIBED') { ready = true; sentI = 'null'; tell(); emit() } else { ready = false; if (st !== 'CLOSED') cb?.(null) }
+      });
+    } else tell();
+    // Niemand kijkt en er is geen kamer: na vijftien seconden mag de verbinding dicht.
+    clearTimeout(idle); if (!cb && !info && list) idle = setTimeout(() => { const ch = list; list = null; ready = false; closing = true; client.removeChannel(ch).finally(() => { closing = false; sync() }) }, 15000);
+  }
+  const show = i => { if (!i && !info) return; if (i && info && JSON.stringify(i) === JSON.stringify(info)) return; info = i; sync() };
+  const watch = f => { cb = f; sync(); if (f && ready) emit() };
+  return { join, show, watch };
 })();
