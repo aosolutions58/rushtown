@@ -3,8 +3,8 @@
 Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vullen aan tot 10.
 
 - **Verover de vlag**: 5 tegen 5. Pak de vlag van de tegenstander en breng hem naar je eigen basis. Wie drie vlaggen binnenbrengt wint; gelijk na 5 minuten geeft een minuut verlenging.
-- **Teamgevecht**: 5 tegen 5. Verover plein A en B en schakel tegenstanders uit. Na 3 seconden doe je weer mee, het eerste team met 60 punten wint (of de hoogste stand na 5 minuten).
-- **Laatste over**: battle royale. Zoek een wapen, blijf voor op de storm en houd als laatste stand.
+- **Teamgevecht**: 5 tegen 5 in korte rondes. Wie valt, kijkt mee met zijn team en wacht op de volgende ronde. Het eerste team met 4 rondes wint.
+- **Laatste over**: battle royale. Je begint met je eigen wapen. Blijf voor op de storm en houd als laatste stand.
 
 ## Spelen
 
@@ -18,7 +18,7 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 | Sprinten | Shift | Links ver omhoog slepen, loslaten = blijven rennen |
 | Bukken, of sliden tijdens sprinten | C (spring uit een slide om vaart te houden) | Bukknop |
 | Wapen wisselen | Q, 1/2 of muiswiel | Tik op je wapen |
-| Wapen pakken of kist openen | E | Pak / Open kist |
+| Kist openen | E | Open kist |
 | Herladen | R | Laad |
 | Granaat gooien, vasthouden laat de lont al branden | G | Granaatknop |
 | Mes | V | Mesknop, verschijnt vlak bij een tegenstander |
@@ -31,7 +31,7 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 
 **Op rij** zonder zelf te sneuvelen: 3 geeft schild en een granaat, 5 geeft turbo (sneller rennen en herladen), 8 geeft langer turbo en een vol schild. Vanaf 5 ziet iedereen wie je bent. Na afloop zie je het moment van het potje terug; tik om het over te slaan.
 
-Je verdient ervaring met uitschakelen, veroveren en winnen. Hogere niveaus geven nieuwe hoeden. Dit wordt op je eigen toestel bewaard. In teamspellen kies je zelf met welk wapen je begint.
+Je verdient ervaring met uitschakelen, rondes winnen en potjes winnen. Hogere niveaus geven nieuwe hoeden. Dit wordt op je eigen toestel bewaard. Je kiest zelf met welk wapen je begint.
 
 Onder **Online** zie je alle open kamers. Zet "Iedereen mag meedoen" uit voor een kamer die alleen via je link te vinden is. Op een telefoon speel je altijd liggend, ook als het scherm niet meedraait.
 
@@ -55,3 +55,7 @@ Spelers in dezelfde kamer kunnen technisch elkaars IP-adres zien, ook in een ope
 ## Geluid
 
 Alle opnames zijn CC0 (vrij te gebruiken, naamsvermelding niet verplicht), met dank aan: *The Free Firearm Sound Library* (wapens), *Voiceover Pack: Fighter* van Kenney en *Voiceover Pack 40+ lines* met de stem van Jeffrey M. Smith (omroeper), *100 CC0 SFX #2* (klikken en treffers) en *Fantozzi's Footsteps* (voetstappen), allemaal via OpenGameArt.org. De overige geluiden en de muziek maakt het spel zelf.
+
+## Texturen
+
+De foto's van muren, straten, zand en hout in `lib/textuur.js` komen van Poly Haven (polyhaven.com) en zijn CC0: *plaster_stone_wall_01*, *sandstone_blocks_05*, *cobblestone_floor_08*, *coast_sand_01* en *weathered_brown_planks*.
