@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <title>Rushtown</title>
-<meta name="claude:search" content="Rushtown is a realtime multiplayer shooter in Dutch with a five versus five team mode (capture two squares, respawn, grenades, knife) and a battle royale mode: a 3D third-person shooter with cartoon characters in a sunny walled desert town by the sea. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
+<meta name="claude:search" content="Rushtown is a realtime multiplayer shooter in Dutch with capture the flag, a five versus five team mode (capture two squares, respawn, grenades, knife) and a battle royale mode: a 3D third-person shooter with cartoon characters in a sunny walled desert town by the sea. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Gratis 3D shooter in je browser. Teamgevecht of laatste over: stuur je vrienden een link en speel samen.">
+<meta name="description" content="Gratis 3D shooter in je browser. Verover de vlag, teamgevecht of laatste over: stuur je vrienden een link en speel samen.">
 <meta property="og:title" content="Rushtown"><meta property="og:description" content="Speel mee! Verover de pleinen met je team, of blijf als laatste over.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23128a9c%22/%3E%3Ccircle cx=%2216%22 cy=%2217%22 r=%229%22 fill=%22%23ecd29a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%237dab45%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -23,18 +23,26 @@ button{cursor:pointer;background:#f3d995;padding:0 16px;font-weight:800;touch-ac
 p{margin:0}
 .ic{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ic .f{fill:currentColor;stroke:none}.gi{width:52px;height:22px;display:block;fill:currentColor;pointer-events:none}
-/* startscherm */
-#menu{position:fixed;inset:0;overflow:auto;display:grid;padding:calc(16px + var(--T)) calc(16px + var(--R)) calc(16px + var(--B)) calc(16px + var(--L))}
-#card{margin:auto 0 auto max(0px,4vw);width:min(400px,100%);background:var(--sand);border-radius:26px;padding:22px 24px;box-shadow:0 10px 0 var(--deep);display:grid;gap:12px}
-h1{font-size:46px;color:var(--deep)}
+/* startscherm: jouw poppetje in het midden, knoppen eromheen */
+#menu{position:fixed;inset:0;overflow:hidden;color:#fff;display:grid;gap:10px;padding:calc(14px + var(--T)) calc(18px + var(--R)) calc(16px + var(--B)) calc(18px + var(--L));grid-template:"a b" auto "c ." 1fr "c d" auto/minmax(0,290px) minmax(0,270px);justify-content:space-between}
+#menu::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#08303fb0,transparent 36% 66%,#08303f90)}#menu>*{position:relative}
+#menu header{grid-area:a;display:grid;gap:10px;align-content:start}#menu nav{grid-area:b;display:flex;gap:8px;justify-content:flex-end}#menu nav button{width:48px;height:48px;padding:0;background:var(--glass);color:#fff;font:400 24px/1 "Lilita One",sans-serif}
+h1{font-size:52px;color:#fff;text-shadow:0 4px 0 #0c3f52,0 0 2px #0c3f52;transform:rotate(-3deg);transform-origin:0 50%}h1 span{color:var(--sun)}
+#me{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center}#me>div{display:grid;gap:5px}.lv{width:48px;height:48px;display:grid;place-items:center;font:400 23px/1 "Lilita One",sans-serif;color:#10242d;background:linear-gradient(#ffe27a,#ffb52e);clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)}
+.xb{height:8px;border-radius:4px;background:#06202c99;overflow:hidden}.xb i{display:block;height:100%;background:linear-gradient(#ffe27a,#ffb52e);transition:width .8s}
+#menu input{background:#fff;border:0;min-height:42px;color:var(--ink)}#me #name{min-height:36px;background:#0b2a3a80;color:#fff;font-weight:800;border-radius:9px}#me #name::placeholder{color:#ffffffc0}#tot{font-size:13px;text-shadow:0 1px 3px #0008}
+#mode{grid-area:c;display:grid;gap:8px;align-content:end}#mode button{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;text-align:left;padding:8px 12px;min-height:58px;background:#0b2a3aa0;color:#fff;border:3px solid transparent;border-radius:14px;transition:transform .12s}#mode b{display:block;font:400 19px/1.1 "Lilita One",sans-serif}#mode small{font-size:13px;font-weight:600;opacity:.9}#mode [aria-pressed=true]{background:linear-gradient(#1f8fe0,#1668b4);border-color:#fff;transform:translateX(6px)}
+#play{grid-area:d;display:grid;gap:9px;align-content:end}#solo{font:400 32px/1 "Lilita One",sans-serif;min-height:68px;color:#10242d;background:linear-gradient(#ffe27a,#ffb52e);border-radius:16px;box-shadow:0 5px 0 #b87410}#menu .main{border-radius:14px;box-shadow:0 4px 0 #8c2014}#solo:active,#menu .main:active{transform:translateY(4px);box-shadow:none}#menu .main.inv{order:-1;font-size:20px;white-space:nowrap;padding:0 8px;min-height:66px}
+#go{background:var(--sand);color:var(--ink)}#menu #msg{background:#7a1c10e0;border-radius:10px;padding:8px 12px;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:12px;overflow:auto;background:#0c3f5299}.sheet>div{background:var(--sand);border-radius:22px;padding:18px 22px;width:min(440px,100%);display:grid;gap:11px;color:var(--ink);animation:pop .3s cubic-bezier(.2,1.5,.4,1)}.sheet h2{font-size:28px;color:var(--deep)}.sheet .lb{font-weight:800}.txt{display:grid;gap:8px}
 label{font-weight:800;display:grid;gap:6px}
 input{background:#fff;border:2px solid #d8bb72;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}
-#colors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-#colors button{padding:0;border:4px solid var(--sand)}
-#colors [aria-pressed=true]{outline:3px solid var(--ink)}
+#colors{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}#colors button{padding:0;border:4px solid var(--sand)}#colors [aria-pressed=true]{outline:3px solid var(--ink)}
+#hats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#hats button{padding:4px;font-size:13px;line-height:1.15;min-height:48px;border:3px solid transparent}#hats button:disabled{opacity:.6;display:grid;justify-items:center;align-content:center}#hats .ic{width:16px;height:16px}#hats [aria-pressed=true]{background:#fff;border-color:var(--ink)}
+.arms{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.arm{color:#fff;padding:6px;display:grid;justify-items:center;gap:3px;font-size:13px;min-height:54px;border:3px solid transparent;background:linear-gradient(#0b2a3a80,#0b2a3ab0),var(--r)}.arm[aria-pressed=true]{border-color:#fff;outline:2px solid var(--ink)}
 .main{background:var(--hot);color:#fff;font-size:18px;min-height:52px}
 .row{display:grid;grid-template-columns:1fr auto;gap:8px}
-#msg{color:#a82213}#msg:empty,#tot:empty{display:none}#tot{font-size:14px;font-weight:800}
+#msg:empty{display:none}
 .small{font-size:14px}.two{grid-template-columns:auto auto}.two button{padding:0 8px;font-size:15px}
 summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
 /* speelscherm */
@@ -109,10 +117,14 @@ summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:
 #rank.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rank ol{margin:0;padding:0;list-style:none;font-size:15px}#rank li{display:grid;grid-template-columns:1fr 24px 28px;gap:4px;padding:3px 8px;border-radius:6px}#rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rank li b{text-align:right}#rank li b+b{opacity:.55}#rank li.me{background:#ffce3d}#rank .t0{border-top:4px solid #3d9bff}#rank .t1{border-top:4px solid #ff4a35}
 #facts{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:14px}#facts div{display:grid}#facts b{font-size:16px}
 #end .go{display:flex;gap:12px;align-items:center}#again{flex:none}#again:disabled{opacity:.6}#next{font-size:14px}
-#mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ecd08a;border-radius:14px;padding:4px}#mode button{background:none;min-height:40px;padding:0 6px}#mode [aria-pressed=true]{background:#fff;box-shadow:0 2px 0 #c9a552}
-#sets{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;overflow:auto;background:#0c3f5299}
-#sets>div{background:var(--sand);border-radius:26px;padding:22px 24px;width:min(400px,100%);display:grid;gap:12px;color:var(--ink)}
-#sets h2{font-size:30px;color:var(--deep)}
+/* aftellen, punten en het einde */
+#cnt{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;font:400 22px/1.2 "Lilita One",sans-serif;text-shadow:0 2px 6px #000c}#cnt b{font-weight:400;font-size:110px;line-height:1;color:var(--sun);text-shadow:0 5px 0 #0c3f52,0 0 18px #0008}#cm{font-size:34px}#cg{background:var(--glass);border-radius:10px;padding:5px 16px}
+.wait #pads,.wait #aim,.wait #self,.wait #toast,.wait #take,.wait #dir{visibility:hidden}.over #map,.over #stat,.over #tb,.over #feed,.over #toast,.over #ngc,.over #self,.over #pads,.over #take,.over #dir,.over #back,.over #zones,.over #stick,.over #kill{display:none}
+#pts{position:absolute;left:calc(50% + 34px);top:calc(50% + 20px);display:grid;gap:2px;font:400 16px/1.15 "Lilita One",sans-serif;text-shadow:0 1px 3px #000c}#pts div{animation:pop .22s ease-out}#pts b{font-weight:400;font-size:20px;color:var(--sun)}
+#fin{position:absolute;left:0;right:0;top:calc(7% + var(--T));display:grid;justify-items:center;font-family:"Lilita One",sans-serif;text-shadow:0 4px 0 #0c3f52,0 2px 14px #0009;animation:slam .4s cubic-bezier(.2,1.5,.4,1)}#fin b{font-weight:400;font-size:min(76px,15vw);line-height:1;color:#dfe9ee}#fin.gold b{color:var(--sun)}#fin span{font-size:30px}
+#xp{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font:400 18px/1 "Lilita One",sans-serif}#xp .lv{width:34px;height:34px;font-size:16px}#xp .xb{height:12px;background:#d9bf80}
+.zm small{position:absolute;top:100%;font:800 12px/1.3 Nunito,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000}.zm .ic{width:17px;height:17px}.zm.hot{opacity:1;transform-origin:50%;box-shadow:0 0 0 4px #ffffff55}.zp .ic{width:17px;height:17px}
+#toast{z-index:1}#back{top:33%;display:grid;gap:10px;justify-items:center}#back .arms{width:300px;pointer-events:auto}#back .arm{text-shadow:none;font-family:Nunito,sans-serif}
 select{font:inherit;min-height:44px;border-radius:12px;border:2px solid #d8bb72;background:#fff;color:inherit;padding:0 10px;width:100%}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 .chk{display:flex;align-items:center;gap:10px}.chk input{width:24px;min-height:24px;accent-color:var(--hot);flex:none}
@@ -124,7 +136,8 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
  #tb{left:calc(112px + var(--L));right:56px;top:calc(10px + var(--T));grid-template-columns:46px auto 46px;gap:5px;font-size:20px}#tb .mid{gap:3px;flex-wrap:wrap;justify-content:center}#tb #tt{order:3;width:100%;font-size:14px}.zp{width:28px;height:28px;font-size:15px}#stat.tm{display:none}#facts{font-size:13px}#end>div{padding:16px}
  #pads #fire2{bottom:calc(324px + var(--B))}
  #stick{bottom:calc(166px + var(--B));left:calc(88px + var(--L))}#start{bottom:calc(340px + var(--B))}#take{left:auto;right:14px;top:50%}
- #card{margin:auto auto 0;padding:16px 20px;gap:10px;border-radius:22px;box-shadow:0 6px 0 var(--deep)}#card h1{font-size:36px}
+ #menu{grid-template:"a b" auto ". ." 1fr "c c" auto "d d" auto/1fr auto}#menu::before{background:linear-gradient(#08303fa0,transparent 24% 48%,#08303fc0)}h1{font-size:42px}#me{width:210px}#mode{grid-template-columns:repeat(3,1fr);gap:6px}#mode button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:8px 4px;gap:4px}#mode b{font-size:15px}#mode small{display:none}#mode [aria-pressed=true]{transform:translateY(-4px)}#menu nav{flex-direction:column}
+ #fin{left:12px;right:62px}#fin b{font-size:13vw} #pts{left:50%;transform:translateX(-50%);top:57%}#cm{font-size:28px}#cg{font-size:18px;max-width:86%}
 }
 @media(max-height:500px) and (orientation:landscape){
  #map{width:112px;height:112px;left:calc(10px + var(--L));top:calc(8px + var(--T))}#stat{left:calc(132px + var(--L));top:calc(8px + var(--T))}#stat b{font-size:17px}#dir{left:calc(132px + var(--L));top:calc(46px + var(--T));font-size:14px}
@@ -133,8 +146,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
  #toast{top:17%;font-size:17px;padding:5px 12px;max-width:44%}#start{bottom:calc(110px + var(--B))}#kill{top:60%;font-size:18px}#take{min-height:46px;top:52%}
  #tb{top:calc(8px + var(--T));grid-template-columns:62px auto 62px;font-size:21px}#stat.tm{display:none}#back{font-size:28px}
  #end{padding:6px}#end>div{padding:10px 18px;width:min(560px,100%);gap:5px}#end h2{font-size:25px}#score{font-size:22px}#rank ol{font-size:13px}#rank li{padding:1px 8px}#facts{grid-template-columns:repeat(4,auto);font-size:11px}#facts b{font-size:13px}#again{min-height:40px;font-size:16px}
- #mode button{min-height:32px}
- #menu{padding-top:8px;padding-bottom:12px}#card{width:min(470px,62%);padding:10px 18px;gap:6px;margin-left:0}#card input,#card button{min-height:38px}#card summary{min-height:24px}#card h1{font-size:30px}#card #lead{display:none}#card label{grid-template-columns:auto 1fr;align-items:center;gap:10px}#card #colors button{min-height:32px}#card .main{min-height:42px}
+ #menu{padding-top:calc(8px + var(--T));padding-bottom:calc(12px + var(--B));gap:6px;grid-template-columns:minmax(0,260px) minmax(0,236px)}h1{font-size:38px}#menu header{gap:6px}#mode{gap:6px}#mode button{min-height:48px;padding:4px 10px}#mode b{font-size:17px}#mode small{font-size:12px}#solo{min-height:58px;font-size:28px}#menu .main{min-height:46px}#play{gap:8px}#menu .row input,#go{min-height:38px}
+ .sheet>div{width:min(560px,100%);padding:12px 20px;gap:7px}.sheet h2{font-size:22px}#hats{grid-template-columns:repeat(7,1fr)}#hats button{font-size:11.5px;min-height:46px}#hats .ic{width:12px;height:12px}#colors button{min-height:34px}.arm{min-height:46px}
+ #fin{grid-auto-flow:column;align-items:center;justify-content:center;gap:22px;top:calc(4% + var(--T))}#fin b{font-size:60px} #cnt b{font-size:84px}#cm{font-size:26px}#cg{font-size:17px}#cnt{gap:0}#back{top:30%;gap:6px}#xp{gap:8px}#xp .lv{width:26px;height:26px;font-size:13px}#xp .xb{height:8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -142,7 +156,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 <div id="hud" hidden>
   <canvas id="map" width="264" height="264" aria-label="Kaart"></canvas>
   <div id="stat" class="box"><span><b id="alive"></b><i data-i="man" role="img" aria-label="over"></i></span><span><b id="kills"></b><i data-i="skull" role="img" aria-label="uitgeschakeld"></i></span><span><b id="zone"></b><i id="zt" role="img"></i></span></div>
-  <div id="tb" hidden><div class="sc us"><span id="t0"></span><i id="b0"></i></div><div class="mid"><span id="z0" class="zp">A</span><span id="tt"></span><span id="z1" class="zp">B</span></div><div class="sc em"><span id="t1"></span><i id="b1"></i></div></div><div id="zones" hidden></div><div id="back" class="big" hidden></div><div id="ngc" class="box" hidden></div>
+  <div id="tb" hidden><div class="sc us"><span id="t0"></span><i id="b0"></i></div><div class="mid"><span id="z0" class="zp">A</span><span id="tt"></span><span id="z1" class="zp">B</span></div><div class="sc em"><span id="t1"></span><i id="b1"></i></div></div><div id="zones" hidden></div><div id="back" class="big" hidden><span id="bt"></span><div id="ba" class="arms"></div></div><div id="cnt" hidden><p id="cm"></p><b id="cn"></b><p id="cg"></p></div><div id="pts"></div><div id="fin" hidden></div><div id="ngc" class="box" hidden></div>
   <div id="dir" class="box" hidden><svg width="22" height="22" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L8 8 0 4-8 8Z" fill="#fff"/></svg><span></span></div>
   <div id="tools"><button id="code" aria-label="Vrienden uitnodigen" title="Vrienden uitnodigen"></button><claude-share></claude-share><button id="team" data-i="swap" aria-label="Wissel van team" title="Wissel van team" hidden></button><button id="full" data-i="full" aria-label="Volledig scherm" title="Volledig scherm" hidden></button><button id="gear" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="out" data-i="out" aria-label="Stoppen" title="Stoppen"></button></div>
   <ol id="feed"></ol><canvas id="comp" width="640" height="52" aria-hidden="true"></canvas>
@@ -152,24 +166,31 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <div id="self"><div class="hb"><div class="bar"><i id="sh"></i></div><b id="sn"></b></div><div class="hb"><div class="bar"><i id="hp"></i></div><b id="hn"></b></div><div id="slots"><button id="s0"></button><button id="s1"></button></div></div>
   <button id="take" hidden></button><div id="fps" class="box" hidden></div>
   <div id="pads" hidden><button id="fire2" data-i="fire" aria-label="Schieten met links" title="Schieten met links"></button><button id="duck" data-i="duck" aria-label="Bukken" title="Bukken"></button><button id="rel" data-i="rel" aria-label="Herladen" title="Herladen"></button><button id="zoom" data-i="zoom" aria-label="Richten" title="Richten"></button><button id="nade" data-i="nade" aria-label="Granaat gooien" title="Granaat gooien"></button><button id="knife" data-i="knife" aria-label="Mes" title="Mes" hidden></button><button id="jump" data-i="jump" aria-label="Springen" title="Springen"></button><button id="fire" data-i="fire" aria-label="Schieten" title="Schieten"></button></div>
-  <div id="end" hidden><div><div class="hd"><h2 id="win"></h2><span id="score"></span></div><div id="rank"></div><div id="facts"></div><div class="go"><button id="again" class="main">Nog een keer</button><p id="next"></p></div></div></div>
+  <div id="end" hidden><div><div class="hd"><h2 id="win"></h2><span id="score"></span></div><div id="rank"></div><div id="facts"></div><div id="xp"></div><div class="go"><button id="again" class="main">Nog een keer</button><p id="next"></p></div></div></div>
 </div>
-<div id="menu"><div id="card">
-  <h1>Rushtown</h1>
-  <p id="lead">Zoek een wapen, blijf voor op de storm en houd als laatste stand.</p>
-  <label>Je naam<input id="name" maxlength="14" autocomplete="off" placeholder="Speler"></label>
-  <div id="colors" role="group" aria-label="Kleur van je pet"></div>
-  <div id="mode" role="group" aria-label="Spelsoort"><button id="m1">Teamgevecht</button><button id="m0">Laatste over</button></div>
-  <button class="main" id="make">Kamer maken</button>
-  <div class="row"><input id="join" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Kamercode" aria-label="Kamercode"><button id="go">Meedoen</button></div>
-  <div class="row two"><button id="solo">Oefenen tegen bots</button><button id="gear2">Instellingen</button></div>
-  <p id="tot"></p>
-  <p id="msg" role="status"></p>
-  <details class="small"><summary>Hoe werkt het?</summary><p>Telefoon: sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Druk op springen en loop door om op een kist te klimmen. Tik tijdens het sprinten op de slideknop. De mesknop verschijnt als een tegenstander vlakbij is.</p><p>Teamgevecht: jouw team is blauw. Sta op plein A of B om het te veroveren, een plein levert steeds punten op. Een tegenstander uitschakelen is 1 punt. Het eerste team met 60 punten wint. Blijf je 4 seconden ongedeerd, dan herstelt je leven.</p><p>Computer: WASD lopen, Shift sprinten, C bukken, of sliden tijdens het sprinten, spatie springen en klimmen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, G granaat, V mes, E pakken, R herladen, Esc muis vrij.</p></details>
-</div></div>
-<div id="sets" hidden><div role="dialog" aria-label="Instellingen"><h2>Instellingen</h2>
+<div id="menu">
+  <header><h1>Rush<span>town</span></h1>
+    <div id="me"><b id="lv" class="lv" title="Niveau"></b><div><input id="name" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Je naam"><div class="xb"><i id="lx"></i></div><p id="tot"></p></div></div></header>
+  <nav><button id="look" data-i="shirt" aria-label="Uiterlijk en wapen" title="Uiterlijk en wapen"></button><button id="gear2" data-i="gear" aria-label="Instellingen" title="Instellingen"></button><button id="how" aria-label="Hoe werkt het?" title="Hoe werkt het?">?</button></nav>
+  <div id="mode" role="group" aria-label="Spelsoort"><button id="m2"><i data-i="flag"></i><span><b>Verover de vlag</b><small>Steel hun vlag, 3 keer wint</small></span></button><button id="m1"><i data-i="zones"></i><span><b>Teamgevecht</b><small>Verover plein A en B</small></span></button><button id="m0"><i data-i="crown"></i><span><b>Laatste over</b><small>Blijf voor op de storm</small></span></button></div>
+  <div id="play"><p id="msg" role="status"></p><button id="solo">Spelen</button><button class="main" id="make">Met vrienden</button>
+    <div class="row"><input id="join" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Kamercode" aria-label="Kamercode"><button id="go">Meedoen</button></div></div>
+</div>
+<div id="dress" class="sheet" hidden><div role="dialog" aria-label="Uiterlijk en wapen"><h2>Uiterlijk en wapen</h2>
+  <p class="lb">Kleur</p><div id="colors" role="group" aria-label="Kleur"></div>
+  <p class="lb">Hoed</p><div id="hats" role="group" aria-label="Hoed"></div>
+  <p class="lb">Wapen waarmee je begint in teamspellen</p><div id="sa2" class="arms" role="group" aria-label="Wapen"></div>
+  <button id="dd" class="main">Klaar</button></div></div>
+<div id="help" class="sheet" hidden><div role="dialog" aria-label="Hoe werkt het?"><h2>Hoe werkt het?</h2><div class="small txt">
+  <p><b>Telefoon.</b> Sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Druk op springen en loop door om op een kist te klimmen. Tik tijdens het sprinten op de slideknop. De mesknop verschijnt als een tegenstander vlakbij is.</p>
+  <p><b>Verover de vlag.</b> Jouw team is blauw. Ren naar de rode vlag, raak hem aan en breng hem naar jullie basis. Valt jullie eigen vlag, raak hem dan aan om hem te redden. Drie vlaggen wint.</p>
+  <p><b>Teamgevecht.</b> Sta op plein A of B om het te veroveren, een plein levert steeds punten op. Een tegenstander uitschakelen is 1 punt. 60 punten wint. Blijf je 4 seconden ongedeerd, dan herstelt je leven.</p>
+  <p><b>Laatste over.</b> Zoek een wapen, blijf voor op de storm en houd als laatste stand.</p>
+  <p><b>Computer.</b> WASD lopen, Shift sprinten, C bukken, of sliden tijdens het sprinten, spatie springen en klimmen, muis kijken en schieten, rechtermuisknop richten, Q wapen wisselen, G granaat, V mes, E pakken, R herladen, Esc muis vrij.</p></div><button id="hd" class="main">Klaar</button></div></div>
+<div id="sets" class="sheet" hidden><div role="dialog" aria-label="Instellingen"><h2>Instellingen</h2>
   <label>Gevoeligheid van kijken<input id="sm" type="range" min=".3" max="2.5" step=".1"></label>
   <label>Geluid<input id="sv" type="range" min="0" max="1" step=".05"></label>
+  <label class="chk"><input id="smu" type="checkbox">Muziek in het menu</label>
   <label class="chk"><input id="sa" type="checkbox">Richthulp op telefoon</label>
   <label class="chk"><input id="st" type="checkbox">Automatisch schieten op telefoon</label>
   <label>Grootte van de knoppen<input id="sz" type="range" min=".8" max="1.3" step=".05"></label>

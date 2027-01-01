@@ -2,6 +2,7 @@
 
 Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vullen aan tot 10.
 
+- **Verover de vlag**: 5 tegen 5. Pak de vlag van de tegenstander en breng hem naar je eigen basis. Wie drie vlaggen binnenbrengt wint; gelijk na 5 minuten geeft een minuut verlenging.
 - **Teamgevecht**: 5 tegen 5. Verover plein A en B en schakel tegenstanders uit. Na 3 seconden doe je weer mee, het eerste team met 60 punten wint (of de hoogste stand na 5 minuten).
 - **Laatste over**: battle royale. Zoek een wapen, blijf voor op de storm en houd als laatste stand.
 
@@ -21,6 +22,8 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 | Herladen | R | Laad |
 | Granaat gooien | G | Granaatknop |
 | Mes | V | Mesknop, verschijnt vlak bij een tegenstander |
+
+Je verdient ervaring met uitschakelen, veroveren en winnen. Hogere niveaus geven nieuwe hoeden. Dit wordt op je eigen toestel bewaard. In teamspellen kies je zelf met welk wapen je begint.
 
 ## De map
 
