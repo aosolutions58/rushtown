@@ -208,7 +208,7 @@ const inBush=p=>M.bush.findIndex(b=>hyp(p.x-b[0],p.y-b[1])<b[2]);
 
 /* ---------- spelregels: draait bij iedereen, de host beslist ---------- */
 let hits=[],hitN=0,G,B=[],N=[],shots=[],shotN=0;
-function fresh(ph,m=set.gm){N=[];M=island(m===3?COURSE:Math.floor(Math.random()*1e6)+(ph===1&&(set.mp===2||set.mp!==1&&!M?.hv)?PORT:0));B=[];return{ph,t:ph===1&&set.cd&&m!==3?-LEAD:0,sd:M.seed,k:M.kinds,e:[],en:0,p:{},m,sc:[0,0],cp:[m===1?1:0,0],ow:[-1,-1],fl:[0,1].map(()=>({s:0,c:'',x:0,y:0,h:0,t:0}))}}
+function fresh(ph,m=set.gm){N=[];const hv=ph===1&&(set.mp===2||set.mp!==1&&set.vk===1);if(ph===1&&m!==3){/* onthouden wat er gespeeld is, zodat Wisselt echt om en om gaat */set.vk=hv?2:1;store('storm-set',set)}M=island(m===3?COURSE:Math.floor(Math.random()*1e6)+(hv?PORT:0));B=[];return{ph,t:ph===1&&set.cd&&m!==3?-LEAD:0,sd:M.seed,k:M.kinds,e:[],en:0,p:{},m,sc:[0,0],cp:[m===1?1:0,0],ow:[-1,-1],fl:[0,1].map(()=>({s:0,c:'',x:0,y:0,h:0,t:0}))}}
 // Vlaggen. s: 0 op zijn plek, 1 gedragen, 2 gevallen. Elk team heeft er een, op de eigen kant.
 const base=t=>FLAG[t^(G.sd&1)],load1=id=>id===me?set.lw:isBot(id)?[1,1,2,1,3,1,2,1,1][+id[1]]||1:who[id]?.lw||1,hasFlag=id=>G.m===2&&G.fl.some(f=>f.s===1&&f.c===id),
   flagAt=t=>{const f=G.fl[t],p=f.s===1&&G.p[f.c];return p?[p.x,p.y,p.h]:f.s?[f.x,f.y,f.h]:[...base(t),0]},waitT=()=>G.ph===1&&G.t<0;
