@@ -35,9 +35,12 @@ Je verdient ervaring met uitschakelen, rondes winnen en potjes winnen. Hogere ni
 
 Onder **Online** zie je alle open kamers. Zet "Iedereen mag meedoen" uit voor een kamer die alleen via je link te vinden is. Op een telefoon speel je altijd liggend, ook als het scherm niet meedraait.
 
-## De map
+## De kaarten
 
-Een vaste stad met twee pleinen (A en B), een midden, een lange laan, een korte hoge route en een tunnel. De plattegrond staat als tekst bovenaan `game.js` (`TOWN`): elk teken is een vak, dus je past de map aan door tekens te veranderen. Buit en storm liggen elk potje anders.
+- **Stad**: smalle straten, een tunnel in het midden en een hoge route.
+- **Haven**: een kade met containers, een open loods in het midden en een schip met twee dekken. Via een kist spring je op een losse container.
+
+Met de kaartknop in het menu kies je Stad, Haven of Wisselt (om en om). Wie de kamer maakt, kiest de kaart. De plattegronden staan als tekst bovenaan `game.js` (`STAD` en `HAVEN`): elk teken is een vak, dus je past een kaart aan door tekens te veranderen. Buit en storm liggen elk potje anders.
 
 ## Hoe het werkt
 
@@ -58,4 +61,4 @@ Alle opnames zijn CC0 (vrij te gebruiken, naamsvermelding niet verplicht), met d
 
 ## Texturen
 
-De foto's van muren, straten, zand en hout in `lib/textuur.js` komen van Poly Haven (polyhaven.com) en zijn CC0: *plaster_stone_wall_01*, *sandstone_blocks_05*, *cobblestone_floor_08*, *coast_sand_01* en *weathered_brown_planks*.
+De foto's van muren, straten, zand, hout, beton en staal in `lib/textuur.js` komen van Poly Haven (polyhaven.com) en zijn CC0: *plaster_stone_wall_01*, *sandstone_blocks_05*, *cobblestone_floor_08*, *coast_sand_01*, *weathered_brown_planks*, *concrete_floor_damaged_01*, *corrugated_iron_02*, *rusty_painted_metal* en *metal_plate*.
