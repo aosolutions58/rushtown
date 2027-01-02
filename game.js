@@ -496,7 +496,7 @@ addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
 // foot: welk wapen in welk vak zit. pend: draaibeweging die nog verwerkt moet worden, zo blijft kijken vloeiend.
 let rot=false;const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
 let slot=0,foot=[-1,-1],duck=false,inX=0,inY=0,fire=false,yaw=0,tilt=.16,mouse={d:false,z:false},L=null,A=null,scope=false,touch=matchMedia('(pointer:coarse)').matches,autoRun=false,hopB=0;
-const keys=new Set(),btns=new Set(),pend=[0,0];let slideW=0,duckT=0,sprint=false,draai=0,slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0,lookT=0,cookT=0,cookN=0,lont=1.5,tapT=0,cancel=false,rc=[0,0],sprN=0,sprT=0;
+const keys=new Set(),btns=new Set(),pend=[0,0];let hoek=0,hoekT=0,slideW=0,duckT=0,sprint=false,draai=0,slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0,lookT=0,cookT=0,cookN=0,lont=1.5,tapT=0,cancel=false,rc=[0,0],sprN=0,sprT=0;
 const DIR={ArrowUp:[1,0],KeyW:[1,0],ArrowDown:[-1,0],KeyS:[-1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
 const buzz=n=>{if(touch&&!calm.matches)try{navigator.vibrate?.(n)}catch{}};
 const grab=()=>{const p=G.p[me];if(!p)return;cG++;if(!room||hosting)take(p)},rel=()=>{const p=G.p[me];if(p){cR++;reload(p)}},
@@ -573,10 +573,11 @@ function readInput(dt){
   const l=hyp(f,r);if(l>1){f/=l;r/=l}const now=performance.now();if(keys.has('Space')){duck=false;hop()}else if(hopB>now){duck=false;tryHop()}
   const p=G.p[me];inX=inY=0;fire=false;if(!playing||!p)return;if(p.hp<=0){scope=autoRun=false;onFoe=null}
   // Meedraaien: wie met een duim opzij stuurt, draait vanzelf de bocht om. Niet tijdens kijken, schieten, richten of met een vijand in beeld.
-  {const vrij=touch&&set.cm&&L&&!A&&!btns.size&&!scope&&!foe&&p.hp>0&&f>-.35&&performance.now()-Math.max(lookT,tapT)>300;draai=mix(draai,vrij&&Math.abs(r)>.2?r*2.3:0,1-Math.exp(-(vrij?9:20)*dt));if(vrij)yaw=(yaw+draai*dt)%TAU}
+  {const vrij=touch&&set.cm&&L&&!A&&!btns.size&&!scope&&!foe&&p.hp>0&&f>-.35&&performance.now()-Math.max(lookT,tapT)>350,u=clamp((Math.abs(r)-.15)/.85,0,1);/* klein beetje opzij is een klein beetje draaien, en het komt en gaat vloeiend */draai=mix(draai,vrij?Math.sign(r)*u**1.25*2.4:0,1-Math.exp(-(vrij?5.5:A||btns.size||scope||!L?25:9)*dt));if(Math.abs(draai)>.01)yaw=(yaw+draai*dt)%TAU}
   inX=Math.cos(yaw)*f-Math.sin(yaw)*r;inY=Math.sin(yaw)*f+Math.cos(yaw)*r;
   // Hoekhulp: loop je net tegen de rand van een doorgang, dan schuif je er langs. Bij kisten niet, daar wil je op springen.
-  if(touch&&(inX||inY)&&!p.air){const l=hyp(inX,inY),a=inX/l,b=inY/l,h=p.h+84,dicht=(u,v,z)=>solid(p.x+a*u-b*v,p.y+b*u+a*v,z,h);if(dicht(34,0,18))for(const o of[16,-16,30,-30,42,-42])if(!dicht(0,o,18)&&!dicht(34,o,20)&&!dicht(62,o,20)){const k=Math.sign(o)*.8;inX=(a*.6-b*k)*l;inY=(b*.6+a*k)*l;break}}
+  {let hulp=0;if(touch&&(inX||inY)&&!p.air){const l=hyp(inX,inY),a=inX/l,b=inY/l,h=p.h+84,recht=Math.max(Math.abs(a),Math.abs(b))>.94,dicht=(u,v,z)=>solid(p.x+a*u-b*v,p.y+b*u+a*v,z,h)||u>40&&solid(p.x+a*u-b*v,p.y+b*u+a*v,z,p.h+30);const muur=dicht(34,0,18);hoekT=muur?hoekT+dt:Math.max(0,hoekT-dt*2);/* kort duwtje; helpt het niet, dan houdt het op *//* alleen als je echt vastloopt, en dan dezelfde kant op tot je erlangs bent */const vast=p.px!==undefined&&(p.x-p.px)*a+(p.y-p.py)*b<1.4;if(recht&&muur&&hoekT<.4&&(vast||Math.abs(hoek)>.1))for(const o of[16,-16,30,-30,42,-42])if(!dicht(0,o,18)&&!dicht(34,o,20)&&!dicht(64,o,20)&&!dicht(100,o,20)){hulp=Math.sign(o)*.8;break}
+    hoek=mix(hoek,hulp,1-Math.exp(-14*dt));if(Math.abs(hoek)>.03){const v=1-Math.abs(hoek)*.5;inX=(a*v-b*hoek)*l;inY=(b*v+a*hoek)*l}}else hoek=0}
   assist(dt);
   if(p.hp>0)aim(p);autoT=onFoe&&touch&&set.af?autoT+dt:0;fire=mouse.d||btns.size>0||keys.has('KeyF')||autoT>.09;if(fire){autoRun=false;tapT=performance.now()+260}else if(p.rd>0&&performance.now()<tapT)fire=true;/* korte tik uit een sprint telt ook */if(p.hp<=0)cookT=0;if(cookT){const c=performance.now()-cookT,n=Math.floor(c/300);if(n>cookN){cookN=n;beep(700+n*160,.05,'square',700+n*160,.07)}if(c>1350)lobIt()}recoil(dt);p.ix=inX;p.iy=inY;p.f=fire?1:0;p.z=mouse.z||scope?1:0;
   // Gevraagde slide starten zodra het kan. En wie gebukt echt gaat lopen, staat vanzelf op.
@@ -702,8 +703,8 @@ const glow=(k,n)=>rgb(k).multiplyScalar(POST?n:1);
 const rgb=k=>new T.Color(k).convertSRGBToLinear(),HAZE=rgb('#a9d6f2'),STORMC=rgb('#5b548f');
 scene.fog=new T.Fog(HAZE.clone(),1000,3600);
 const hemi=new T.HemisphereLight(rgb('#a9c2ff'),rgb('#c08f62'),.95),sun=new T.DirectionalLight(rgb(HIGH?'#ffdca0':'#ffe8c2'),HIGH?2.25:1.95);scene.add(hemi,sun,sun.target);
-if(SHAD){gl.shadowMap.enabled=true;gl.shadowMap.type=HIGH?T.PCFSoftShadowMap:T.PCFShadowMap;sun.castShadow=true;const q=HIGH?750:420;sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5;sun.shadow.autoUpdate=HIGH}
-let schaduwOm=0;
+if(SHAD){gl.shadowMap.enabled=true;gl.shadowMap.type=HIGH?T.PCFSoftShadowMap:T.PCFShadowMap;sun.castShadow=true;const q=HIGH?750:580;sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5;sun.shadow.autoUpdate=HIGH}
+let schV=null,schX=0,schY=0;
 let scale=HIGH?1:.85;
 // Altijd liggend: houd je de telefoon rechtop, dan draait de hele pagina een kwartslag mee. px en py geven dan de gedraaide plek van je vinger.
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -743,8 +744,8 @@ const post=POST?(()=>{
 addEventListener('resize',size);size();
 // Past de resolutie aan zodat het beeld vloeiend blijft (alleen bij kwaliteit Automatisch).
 const maxFps=()=>set.zu||coarse&&!playing?30:coarse?60:0,TOPS=coarse?.85:1;
-let slow=0,fast=0,fps=60,tries=0,fps0=0;function pace(dt,now){if(dt<=0||dt>1)return;fps=mix(fps,1/dt,.05);if(set.q!=='auto'||document.hidden||tries<0)return;
-  const c=maxFps()||60;if(fps<c*.83){slow+=dt;fast=0}else if(fps>c*.95){fast+=dt;slow=Math.max(0,slow-dt)}
+let stand=60,slow=0,fast=0,fps=60,tries=0,fps0=0;function pace(dt,now){if(dt<=0||dt>1)return;fps=mix(fps,1/dt,.05);if(set.q!=='auto'||document.hidden||tries<0)return;
+  const c=stand;if(fps<c*.83){slow+=dt;fast=0}else if(fps>c*.95){fast+=dt;slow=Math.max(0,slow-dt)}
   if(slow>1.2){slow=0;
     // Helpt een lagere resolutie niet, dan ligt het aan iets anders (zoals energiebesparing): zet hem terug en laat het zo.
     if(tries>2&&fps<fps0*1.08){scale=Math.max(scale,.8);tries=-1;size();return}
@@ -807,7 +808,7 @@ const fuse=L=>{const P=[],N=[],C=[],I=[],S=[],v=new T.Vector3(),n3=new T.Matrix3
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b);S.push(m.userData.cl||0)}
     if(g.index)for(let i=0;i<g.index.count;i++)I.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(o+i)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('cl',new T.Float32BufferAttribute(S,1));g.setIndex(I);return g};
-const solo=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=SHAD;return o};
+const solo=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=SHAD&&HIGH;o.receiveShadow=SHAD;return o};
 const melt=(g,m=heroV)=>{const L=g.children.filter(o=>o.isMesh);if(!L.length)return;const f=fuse(L);f.userData.own=true;g.remove(...L);g.add(solo(f,m))};
 const metal=k=>mats['m'+k]??=HIGH?new T.MeshStandardMaterial({color:rgb(k),roughness:.42,metalness:.35}):new T.MeshLambertMaterial({color:rgb(k)});
 // vormen
@@ -828,7 +829,7 @@ const GEO={kbal:new T.SphereGeometry(1,7,4),buis:new T.CylinderGeometry(1,1,1,6,
 // Blok met afgeronde randen: die vangen het licht en dat oogt direct veel rijker.
 const rbox=(x,y,z,r=Math.min(x,y,z)*.24)=>{const g=new T.BoxGeometry(x,y,z,3,3,3),p=g.attributes.position,n=g.attributes.normal,H=[x/2,y/2,z/2],v=[0,0,0],q=[0,0,0];for(let i=0;i<p.count;i++){v[0]=p.getX(i);v[1]=p.getY(i);v[2]=p.getZ(i);let l=0;for(let a=0;a<3;a++){const h=H[a]-r,e=Math.abs(v[a])>H[a]*.9;q[a]=e?Math.sign(v[a]):0;v[a]=Math.sign(v[a])*h;l+=q[a]*q[a]}l=Math.sqrt(l)||1;p.setXYZ(i,...v.map((c,a)=>c+q[a]/l*r));n.setXYZ(i,...q.map(c=>c/l))}return g};
 const round=(k,x,y,z,sx,sy,sz,m,r)=>{if(!HIGH&&Math.min(sx,sy,sz)<4.3)return mesh('box',k,x,y,z,sx,sy,sz,m);const o=mesh('box',k,x,y,z,1,1,1,m);o.geometry=rbox(sx,sy,sz,r);return o};
-const mesh=(g,k,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(GEO[g],m||mat(k));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=SHAD;o.receiveShadow=SHAD;return o};
+const mesh=(g,k,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(GEO[g],m||mat(k));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=SHAD&&HIGH;o.receiveShadow=SHAD;return o};
 // lucht
 const SUN=new T.Vector3(500,820,350).normalize(),ENDS='\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}';
 const sky=new T.Mesh(new T.SphereGeometry(6200,32,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{s:storming,t:clock},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -971,7 +972,7 @@ function build(){
     // vlaggetjes over de straten rond de markt
     for(let r=7;r<20;r+=4)for(let c=1;c<TC-1;c++){if(TOWN[r][c-1]!=='#'||TOWN[r][c]==='#')continue;let n=0;while(TOWN[r][c+n]&&TOWN[r][c+n]!=='#')n++;if(n<2||n>9)continue;const a=tx0(c)-40,L=n*80,z=ty0(r),N=n*4;for(let i=0;i<N;i++){const u=(i+.5)/N,y=176-Math.sin(u*Math.PI)*16;add('box','#4a4038',a+u*L,y,z,L/N+1,1.5,1.5);add('box',['#b5754f','#efe7d6','#3a6c8c','#c09b4a','#417c77'][i%5],a+u*L,y-8,z,11,15,1)}}
     // bazaar: doeken onder het dak en gekleurde lampjes
-    for(let r=20;r<TR;r++)for(let c=0;c<TC;c++){if(TOWN[r][c]!=='T')continue;const v=hs(c,r,41),x=tx0(c),z=ty0(r);if(v<.34){const Q=['#b5754f','#417c77','#6c4451','#c09b4a'][Math.floor(v*11.7)];for(let i=-2;i<3;i++)add('box',i%2?'#efe7d6':Q,x+i*15,142-Math.abs(i)*-2,z,15,2,74)}else if(v<.6){const Q=['#c09b4a','#b5754f','#417c77'][Math.floor((v-.34)*11.5)];add('tube','#4a4038',x,143,z,1,16,1);add('ball',Q,x,130,z,8,9,8);addM('ball','lg',glowM[6],x,121,z,4,4,4)}}}
+    for(let r=20;r<TR;r++)for(let c=0;c<TC;c++){if(TOWN[r][c]!=='T')continue;const v=hs(c,r,41),x=tx0(c),z=ty0(r);if(v<.34){const Q=['#b5754f','#417c77','#6c4451','#c09b4a'][Math.floor(v*11.7)];for(let i=-2;i<3;i++)add('box',i%2?'#efe7d6':Q,x+i*15,142-Math.abs(i)*-2,z,15,2,74)}else if(v<.6){const Q=['#c09b4a','#b5754f','#417c77'][Math.floor((v-.34)*11.5)];add('tube','#4a4038',x,147,z,1,8,1);add('ball',Q,x,139,z,7,8,7);addM('ball','lg',glowM[6],x,131,z,3.5,3.5,3.5)}}}
   M.rock.forEach((o,i)=>{rough('rock',i%2?'#a6a79b':'#94998f',o[0],o[2]*.28,o[1],o[2]*1.08,o[2]*.76,o[2]*1.08,i);rough('rock','#8a9087',o[0]+o[2]*.95,3,o[1]+o[2]*.5,o[2]*.3,o[2]*.22,o[2]*.3,i*2);add('blob','#7ea64a',o[0]-o[2]*.2,o[2]*.93,o[1],o[2]*.5,o[2]*.09,o[2]*.45,i)});
   M.tree.forEach((o,i)=>{const r=o[3],far=!!o[4];
     if(far){for(let j=0;j<7;j++)add('ring',j%2?'#b08a5c':'#a27c50',o[0]+j*j*.55,14+j*27,o[1],10.5-j*.55,28,10.5-j*.55);const x=o[0]+27,h=205;for(let j=0;j<9;j++)addM('leaf',j%2?'a':'b',j%2?leafM:leafM2,x,h,o[1],r*1.75,r*1.35,r*1.75,j*.7+i);for(let j=0;j<3;j++)add('ball','#6e4a2c',x+Math.cos(j*2.1)*9,h-8,o[1]+Math.sin(j*2.1)*9,7,7,7)}
@@ -1093,7 +1094,7 @@ function doll(id,i,w){
   melt(head);head.scale.setScalar(.76);melt(b);b.add(head);const gm=gunModel(w);b.add(gm);
   const arm=()=>{const o=[P('pill',k,0,0,0,4.7,1,4.7,sleeve(k)),P('pill',k,0,0,0,3.9,1,3.9,sleeve(k)),P('ball','#24292b',0,0,0,4.3,4.1,4.2)];b.add(...o);return o},a1=arm(),a2=arm();g.add(b);
   const mz=new T.Mesh(FLASH,flashM);mz.position.x=gm.userData.tip+5;mz.position.y=2.5;gm.add(mz);
-  const sh=new T.Mesh(new T.CircleGeometry(19,20),new T.MeshBasicMaterial({color:'#14260f',transparent:true,opacity:SHAD?.16:.34,depthWrite:false}));sh.rotation.x=-Math.PI/2;
+  const sh=new T.Mesh(new T.CircleGeometry(19,20),new T.MeshBasicMaterial({color:'#14260f',transparent:true,opacity:SHAD&&HIGH?.16:.42,depthWrite:false}));sh.rotation.x=-Math.PI/2;
   const t=canvasTex(256,96,x=>{/* teamgenoten krijgen een pijl boven hun hoofd */if(!tk){x.beginPath();x.moveTo(104,58);x.lineTo(152,58);x.lineTo(128,90);x.closePath();x.lineWidth=9;x.strokeStyle='#1c2b33';x.stroke();x.fillStyle='#fff';x.fill()}x.font='800 34px Nunito,sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=8;x.strokeStyle='#1c2b33';x.strokeText(i.n,128,42);x.fillStyle='#fff';x.fillText(i.n,128,42)});
   const tag=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,toneMapped:false}));tag.scale.set(92,34.5,1);tag.position.y=106;g.add(tag);scene.add(g,sh);
   const skin=[];g.traverse(o=>{if(o.isMesh&&o!==mz){o.userData.m=o.material;skin.push(o)}});
@@ -1120,7 +1121,10 @@ function boom(n){const v=near(n.x,n.y),pan=panOf(n.x,n.y);if(!smp('boom',1.1*v,p
 const guardM=new T.MeshBasicMaterial({color:'#8fdcff',transparent:true,opacity:.24,depthWrite:false}),TCOL=['#3d9bff','#ff4a35'],tcol=t=>t<0?'#ffffff':TCOL[t===(G.p[me]?.tm||0)?0:1];
 const SR=new T.Vector3().crossVectors(UP,SUN).normalize(),SU=new T.Vector3().crossVectors(SUN,SR);
 // Schouder: schuift naar binnen als er een muur naast je staat.
-const wallSide=n=>{for(;n>4;n-=5)if(!solid(cam.x-Math.sin(yaw)*n,cam.y+Math.cos(yaw)*n,15,cam.h+70))return n;return 0};
+// Hoe ver kun je vanaf een punt vrij een kant op? Traploos gemeten, zodat de camera niet in stapjes beweegt.
+const vrijTot=(x,y,h,dx,dy,dh,max,r)=>{let a=0,b=0;for(;b<max;){a=b;b=Math.min(max,b+9);const z=h+dh*b;if(z<8||solid(x+dx*b,y+dy*b,r,z)){for(let i=0;i<5;i++){const m=(a+b)/2,q=h+dh*m;if(q<8||solid(x+dx*m,y+dy*m,r,q))b=m;else a=m}return a}}return max};
+// Sta of kijk je onder een dak? Dan blijft de camera onder de balken.
+const onderDak=(x,y,m)=>M.house.some(h=>Math.abs(x-h[0])<h[2]+m&&Math.abs(y-h[1])<h[3]+m);
 // Startscherm: jouw poppetje op het strand, met de zon in het gezicht.
 let stageM=null,stageV=null;
 function stage(){if(stageM===M&&stageV)return stageV;stageM=M;const c=.95+(M.zee?Math.PI:0);let x=0,y=0;for(let i=0;i<80;i++){const a=c-Math.PI+.75+(i%2?1:-1)*i*.03;x=Math.cos(a)*1400*EIL;y=Math.sin(a)*1400*EIL;if([0,45,90,135,180,225,270,315].every(k=>!solid(x+Math.cos(c)*k,y+Math.sin(c)*k,58,6))&&[90,170,250,330,410].every(k=>!solid(x-Math.cos(c)*k,y-Math.sin(c)*k,46,6))&&M.bush.every(b=>hyp(b[0]-x-Math.cos(c)*110,b[1]-y-Math.sin(c)*110)>b[2]+110))break}
@@ -1172,16 +1176,18 @@ function draw(t,dt){
   const q=1-Math.exp(-(mine||rp?22:6)*dt);if(f){const far=hyp(f.x-cam.x,f.y-cam.y)>600?1:q;cam.x=mix(cam.x,f.x,far);cam.y=mix(cam.y,f.y,far);cam.h=mix(cam.h,f.rh??f.h,1-Math.exp(-16*dt))}
   slo=Math.max(0,slo-dt);const spd=mine?hyp(f.vx,f.vy):0,inAir=mine&&f.h>floor(f)+6;if(air0&&!inAir&&mine){cam._dp=(cam._dp||0)+clamp(fall0/230,0,2.4);noise(.09,500,.07);puff(f.x,f.y,7,'#e6d6a4',f.h+3)}air0=inAir;
   if(inAir)fall0=Math.max(0,-f.vh);dip=clamp(spring(cam,'dp',0,230,19,dt)*3.2,-.35,1.6);shake=Math.max(0,shake-dt*3.2);punch=Math.max(0,punch-dt*4);kick*=Math.exp(-(mine&&f.f?4:10)*dt);cam.c=mix(cam.c||0,mine&&f.sl>0?40:mine&&f.cr?26:0,1-Math.exp(-12*dt));for(const k in G.p){const p=G.p[k];if(p.tu>0&&p.hp>0&&G.ph===1&&bits.length<170&&Math.random()<dt*40){const a=rnd(0,TAU);bits.push({x:p.x+Math.cos(a)*20,y:p.y+Math.sin(a)*20,h:p.h+rnd(2,40),vx:-p.vx*.1,vy:-p.vy*.1,vh:rnd(60,130),l:rnd(.3,.55),z:1.3,col:glow(['#ffb02e','#ff6a2e','#ffe08a'][Math.random()*3|0],3)})}if(p.sl>0&&p.hp>0&&!p.air&&Math.random()<dt*34)puff(p.x-p.vx*.04,p.y-p.vy*.04,2,'#e2cfa0',p.h+3,1.1)}
-  const zoom=mine&&(mouse.z||scope),ind=0,sd=playing?wallSide(zoom?26:33):0,side=cam.s=mix(cam.s||0,sd,1-Math.exp(-14*dt)),cx=Math.cos(yaw),cy=Math.sin(yaw),tl=tilt-kick,st=Math.sin(tl),ct=Math.cos(tl),hx=cam.x-cy*side,hy=cam.y+cx*side,hh=cam.h+(zoom?84:96)-cam.c-dip*9,fly=playing&&waitT()&&!calm.matches?clamp(-G.t/LEAD,0,1)**1.6:0,want=(playing?zoom?W<H?190:168:W<H?285:265:520)+fly*420;let d=0;
-  // Vanaf het hoofd naar achteren zoeken. Te dicht op een muur schuift de camera naar voren, nooit erin.
-  for(;d<want;d+=6){const h=hh+st*d+fly*d*.9,x=hx-cx*ct*d,y=hy-cy*ct*d;if(h<8||solid(x,y,14,h))break}d=Math.max(0,d-6);
-  cam.d=d<cam.d?d:mix(cam.d,d,1-Math.exp(-7*dt));d=cam.d;
-  camera.position.set(hx-cx*ct*d,hh+st*d+fly*d*.9,hy-cy*ct*d);if(fly>.002)camera.lookAt(hx+cx*ct*90,hh-st*90,hy+cy*ct*90);else camera.lookAt(camera.position.x+cx*ct,camera.position.y-st,camera.position.z+cy*ct);if(lob)lob.view();else if(pod)podView(t);else if(rp?.cut){const q=rp.cut,g=pop[q.id]?.g.position,k=1-Math.exp(-7*dt);if(g&&hyp(g.x-q.vx,g.z-q.vy)<300){q.vx=mix(q.vx,g.x,k);q.vy=mix(q.vy,g.z,k);q.vh=mix(q.vh,g.y+44,k)}camera.position.set(q.x,q.h,q.y);camera.lookAt(q.vx,q.vh,q.vy)}sky.position.copy(camera.position);cam.r=mix(cam.r||0,mine?(f.sl>0?.015:0):0,1-Math.exp(-9*dt));if(Math.abs(cam.r)>.001&&!calm.matches)camera.rotateZ(cam.r);if(shake>.01&&!calm.matches){const k=shake*shake*.03;camera.rotateZ(Math.sin(t*71)*k*.6);camera.rotateX(Math.sin(t*83)*k*.35)}
+  const zoom=mine&&(mouse.z||scope),ind=0,binnen=playing&&!pod&&cam.h<60&&(onderDak(cam.x,cam.y,46)||onderDak(camera.position.x,camera.position.z,30)),sd=playing?vrijTot(cam.x,cam.y,cam.h+80,-Math.sin(yaw),Math.cos(yaw),0,zoom?26:33,13):0,side=cam.s=Math.min(mix(cam.s||0,sd,1-Math.exp(-9*dt)),sd+3),cx=Math.cos(yaw),cy=Math.sin(yaw),tl=tilt-kick,st=Math.sin(tl),ct=Math.cos(tl),hx=cam.x-cy*side,hy=cam.y+cx*side,hh=cam.h+(zoom?84:96)-cam.c-dip*9,fly=playing&&waitT()&&!calm.matches?clamp(-G.t/LEAD,0,1)**1.6:0,want=(playing?zoom?W<H?190:168:W<H?285:265:520)+fly*420;cam.w=mix(cam.w||want,binnen?Math.min(want,190):want,1-Math.exp(-(fly>0?60:5)*dt));let d=cam.w;
+  // Voelsprieten: twee stralen links en rechts zien een hoek aankomen, zodat de camera al rustig naar voren komt voordat hij er is.
+  cam.top=mix(cam.top||400,binnen?120:400,1-Math.exp(-(binnen?16:3.5)*dt));
+  if(playing&&!pod){const g0=vrijTot(hx,hy,hh,-cx*ct,-cy*ct,st+fly*.9,d,12);let doel=g0;if(!fly)for(const[a,k]of[[.2,.35],[-.2,.35],[.42,.7],[-.42,.7]]){const w=vrijTot(hx,hy,hh,-Math.cos(yaw+a)*ct,-Math.sin(yaw+a)*ct,st,d,12);doel=Math.min(doel,w+(d-w)*k)}
+    if(binnen&&st>.02)doel=Math.min(doel,Math.max(80,(122-hh)/st));const nu=cam.d??doel;cam.d=Math.max(mix(nu,doel,1-Math.exp(-(nu>g0+1?17:nu>doel?8:3.6)*dt)),nu-950*dt)}else cam.d=d;
+  d=cam.d;
+  camera.position.set(hx-cx*ct*d,Math.min(hh+st*d+fly*d*.9,Math.max(cam.top,cam.h>=60?400:0)),hy-cy*ct*d);if(fly>.002)camera.lookAt(hx+cx*ct*90,hh-st*90,hy+cy*ct*90);else camera.lookAt(camera.position.x+cx*ct,camera.position.y-st,camera.position.z+cy*ct);if(lob)lob.view();else if(pod)podView(t);else if(rp?.cut){const q=rp.cut,g=pop[q.id]?.g.position,k=1-Math.exp(-7*dt);if(g&&hyp(g.x-q.vx,g.z-q.vy)<300){q.vx=mix(q.vx,g.x,k);q.vy=mix(q.vy,g.z,k);q.vh=mix(q.vh,g.y+44,k)}camera.position.set(q.x,q.h,q.y);camera.lookAt(q.vx,q.vh,q.vy)}sky.position.copy(camera.position);cam.r=mix(cam.r||0,mine?(f.sl>0?.015:0):0,1-Math.exp(-9*dt));if(Math.abs(cam.r)>.001&&!calm.matches)camera.rotateZ(cam.r);if(shake>.01&&!calm.matches){const k=shake*shake*.03;camera.rotateZ(Math.sin(t*71)*k*.6);camera.rotateX(Math.sin(t*83)*k*.35)}
   lawnU.ctr.value.set(camera.position.x+cx*lawnU.D.value*.28,camera.position.z+cy*lawnU.D.value*.28);lawnU.pl.value.set(cam.x,cam.y);
   const fov=zoom?G.p[me].w===3?22:lob?lob.fov:48:lob?lob.fov:pod?(W<H?74:46):(W<H?74:66)+(ind?8:0)+(f?.sl>0?6:spd>260?4:0)-punch*2.6;if(Math.abs(camera.fov-fov)>.05){camera.fov=mix(camera.fov,fov,1-Math.exp(-(zoom?16:9)*dt));camera.updateProjectionMatrix()}
-  // Schaduw schuift per hele schaduwpixel mee, anders gaan de randen trillen bij het lopen.
-  {const q=HIGH?1500/2048:840/1024,fx=HIGH?0:cx*170,fy=HIGH?0:cy*170,p=V1.set(cam.x+fx,0,cam.y+fy),a=p.dot(SR),b=p.dot(SU);p.addScaledVector(SR,Math.round(a/q)*q-a).addScaledVector(SU,Math.round(b/q)*q-b);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,1100);if(!HIGH&&(schaduwOm^=1))sun.shadow.needsUpdate=true;/* telefoon: schaduw om het andere beeld */
-    lawn.visible=HIGH||!playing||Math.abs(camera.position.x)>TC*40-430||Math.abs(camera.position.z)>TR*40-430}
+  // Schaduw: op een computer elk beeld. Op een telefoon staat hij stil en verspringt hij pas mee als je een stuk verder bent: rustiger en zuiniger.
+  if(HIGH||schV!==M||hyp(cam.x-schX,cam.y-schY)>70){schV=M;schX=cam.x;schY=cam.y;const q=HIGH?1500/2048:1160/1024,p=V1.set(cam.x,0,cam.y),a=p.dot(SR),b=p.dot(SU);p.addScaledVector(SR,Math.round(a/q)*q-a).addScaledVector(SU,Math.round(b/q)*q-b);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,1100);if(!HIGH)sun.shadow.needsUpdate=true}
+    lawn.visible=HIGH||!playing||Math.abs(camera.position.x)>TC*40-430||Math.abs(camera.position.z)>TR*40-430;
   loots.forEach((l,i)=>{if(l.k!==G.k[i]){if(l.k==='c'){const[x,y,h=0]=M.loot[i];puff(x,y,40,'#ffd45a',h+40,1.6);const v=near(x,y);[523,659,784,1047].forEach((f,j)=>setTimeout(()=>beep(f,.35,'triangle',f*1.01,.1*v),j*70))}lootModel(l,G.k[i])}if(l.b)l.b.visible=hyp(l.g.position.x-camera.position.x,l.g.position.z-camera.position.z)>330;if(l.fix)l.s.position.y=30;else if(l.k!=='.'){l.s.rotation.y=t*1.2+i;l.s.position.y=32+(calm.matches?0:Math.sin(t*2.2+i)*4)}});
   for(const id in pop)if(!G.p[id])drop(id);
   for(const id in G.p){const p=G.p[id],i=info(id);if(pop[id]&&pop[id].key!==i.n+i.c+'/'+(i.ht||0)+'/'+i.tk)drop(id);const o=pop[id]??=doll(id,i,p.w),on=p.hp>0;if(on)o.fall=0;
@@ -1324,8 +1330,9 @@ function tick(now){
   if(playing)zoneMarks();if(playing&&now-mapT>(coarse?80:45)){mapT=now;minimap()}
   film(now);if(playing){hud(now);courseHud(now)}else if(G.p.me)G.p.me.sh=0;/* eerst de scherpte, dan tekenen: andersom flitst het beeld zwart */pace(rdt,now);tween(now/1000,dt);
 }
-// Telefoons blijven koel: hooguit 60 beelden per seconde, ook op een scherm van 120 Hz. In het menu en in de spaarstand 30.
-let volgend=0;function loop(now){requestAnimationFrame(loop);const c=maxFps();if(c){if(now<volgend-2)return;volgend=Math.max(volgend,now-1000/c)+1000/c}tick(now)}
+// Telefoons blijven koel, maar wel gelijkmatig: bij 120 Hz tekent het spel elk tweede beeld, bij 60 en 90 Hz elk beeld. Nooit om en om wel en niet, want dat ziet eruit als haperen.
+let tel=0,vorig=0,schermHz=60;const gaten=[];function loop(now){requestAnimationFrame(loop);const g=now-vorig;vorig=now;if(g>3&&g<60){gaten.push(g);if(gaten.length>=50){schermHz=1000/gaten.sort((a,b)=>a-b)[15];gaten.length=0}}
+  const c=maxFps(),n=c?Math.max(1,Math.floor(schermHz/(c-3))):1;stand=c?Math.min(c,schermHz/n):60;if(++tel<n)return;tel=0;tick(now)}
 
 /* ---------- menu ---------- */
 let color=Math.floor(Math.random()*8);
