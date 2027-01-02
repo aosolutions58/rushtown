@@ -15,8 +15,8 @@ Een 3D shooter in je browser. Speel met maximaal 8 spelers via een link; bots vu
 | Schieten | Linkermuisknop | Rode knop, links of rechts |
 | Inzoomen | Rechtermuisknop | Zoom |
 | Springen en klimmen | Spatie, blijf doorlopen tegen de rand | Springknop, blijf doorlopen tegen de rand |
-| Sprinten | Shift | Links ver omhoog slepen, loslaten = blijven rennen |
-| Bukken, of sliden tijdens sprinten | C (spring uit een slide om vaart te houden) | Bukknop |
+| Sprinten | Shift | Duw links iets verder, dan ren je vanzelf; de camera draait mee de bocht om |
+| Bukken, of sliden tijdens sprinten | C (spring uit een slide om vaart te houden) | Slideknop: glijden als je loopt, bukken als je stilstaat |
 | Wapen wisselen | Q, 1/2 of muiswiel | Tik op je wapen |
 | Kist openen | E | Open kist |
 | Herladen | R | Laad |

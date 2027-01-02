@@ -19,7 +19,7 @@ const STORM=[[20,20,1050,4],[14,20,620,6],[12,16,290,10],[8,20,0,16]];
 
 /* ---------- instellingen en statistiek ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage[k]||'{}')}}catch{return d}},store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1,lw:1,ht:0,mu:true,cd:1,op:true}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2,3].includes(set.b))set.b=1;
+const set=load('storm-set',{q:'auto',m:1,v:.7,b:1,a:true,af:false,z:1,gm:1,lw:1,ht:0,mu:true,cm:true,cd:1,op:true}),tot=load('storm-tot',{n:0,w:0,k:0});set.m=clamp(+set.m||1,.3,2.5);set.z=clamp(+set.z||1,.8,1.3);set.v=clamp(+set.v>=0?+set.v:.7,0,1);if(![0,1,2,3].includes(set.b))set.b=1;
 if(![0,1,2].includes(set.gm))set.gm=1;if(![0,1,2].includes(set.mp))set.mp=0;if(![1,2,3].includes(set.lw))set.lw=1;if(!(set.ht>=0&&set.ht<7))set.ht=0;if(!Number.isFinite(tot.x))tot.x=tot.k*10+tot.w*50+tot.n*20;
 // Ervaring: elk niveau vraagt iets meer dan het vorige en geeft om de zoveel tijd een nieuwe hoed.
 const HATS=[['Pet',1],['Helm',1],['Band',1],['Bush',2],['Muts',4],['Nacht',6],['Elite',10]];
@@ -356,7 +356,7 @@ function step(dt,host){
     // Duiken: bukken in de lucht. Je vliegt laag in de richting waarin je loopt en komt glijdend neer.
     if(p.sq>0&&p.cr&&p.air&&mv&&!(p.dc>0)&&!(p.mt>0)&&p.h-floor(p)>8){const l=hyp(p.ix,p.iy);p.dv=.6;p.dc=1.7;p.sq=0;p.vx=p.ix/l*520;p.vy=p.iy/l*520;p.vh=Math.max(70,p.vh*.35+70);if(id===me){noise(.22,1400,.2);buzz(16)}}
     if(p.dv>0&&!p.air){p.dv=0;p.sl=.32;p.sc=Math.max(p.sc,.7);if(id===me)noise(.3,700,.14)}
-    if(p.sq>0&&p.cr&&!p.air&&l0>245&&!(p.sc>0)){p.sl=.85;p.sc=1.15;p.sq=0;p.vx*=580/l0;p.vy*=580/l0;if(id===me){noise(.55,1500,.16);noise(.3,700,.12);buzz(14)}}
+    if(p.sq>0&&p.cr&&!p.air&&l0>(bot?245:170)&&!(p.sc>0)){p.sl=.85;p.sc=1.15;p.sq=0;p.vx*=580/l0;p.vy*=580/l0;if(id===me){noise(.55,1500,.16);noise(.3,700,.12);buzz(14)}}
     const v=(p.cr?150:p.f?218:run?(hasFlag(id)?295:345)*(p.tu>0?1.13:1):245*(p.tu>0?1.13:1))*GUN[p.w].g,k=1-Math.exp(-(p.sl>0?1.1:p.air?l0>v?.9:6:isBot(id)||l0>v*1.1?13:20)*dt);p.vx+=(p.ix*v-p.vx)*k;p.vy+=(p.iy*v-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt;push(p);
     p.vh-=1050*dt;p.h+=p.vh*dt;for(const b of M.at(p.x,p.y).b)if(b[5]>TALL&&p.h<b[5]&&p.h+TALL>b[5]-3&&Math.abs(p.x-b[0])<b[2]+R&&Math.abs(p.y-b[1])<b[3]+R){p.h=b[5]-TALL-3;p.vh=Math.min(0,p.vh)}
     const fl=floor(p);if(p.h<=fl||!p.air&&p.vh<=0&&p.h-fl<18){p.h=fl;p.vh=0;p.air=0;p.mn=0;p.jp=0}else p.air=1;p.mt=Math.max(0,(p.mt||0)-dt);
@@ -479,7 +479,7 @@ async function enter(c,pub=false){
   if(busy)return;busy=true;openR=pub;watching(false);$('msg').textContent='Verbinden…';
   try{
     await Promise.race([lobbyP,new Promise(r=>setTimeout(r,12000))]);if(!lobby)throw 0;
-    const r=await lobby.join('storm16-'+c.toLowerCase());
+    const r=await lobby.join('storm17-'+c.toLowerCase());
     G=fresh(0);again=false;seen={};bad={};lastSt=null;lastHost='';sent='';ready=false;first=true;hosting=false;shots=[];shotN=0;joinedAt=Date.now();joinT=performance.now();
     await r.presence({n:myName(),c:color,ht:set.ht,lw:set.lw,lv:level()[0],ix:0,iy:0,a:0,b:0,f:0,g:cG,r:cR,u:cJ,q:cQ,e:cN,v:cV,y:cT,ag:0,sp:0,cr:0,vis:!document.hidden,rdy:false,j:joinedAt,st:null});
     room=r;code=c;try{location.hash='kamer-'+c.toLowerCase()}catch{}
@@ -496,7 +496,7 @@ addEventListener('visibilitychange',()=>say({vis:!document.hidden}));
 // foot: welk wapen in welk vak zit. pend: draaibeweging die nog verwerkt moet worden, zo blijft kijken vloeiend.
 let rot=false;const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
 let slot=0,foot=[-1,-1],duck=false,inX=0,inY=0,fire=false,yaw=0,tilt=.16,mouse={d:false,z:false},L=null,A=null,scope=false,touch=matchMedia('(pointer:coarse)').matches,autoRun=false,hopB=0;
-const keys=new Set(),btns=new Set(),pend=[0,0];let slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0,lookT=0,cookT=0,cookN=0,lont=1.5,tapT=0,cancel=false,rc=[0,0],sprN=0,sprT=0;
+const keys=new Set(),btns=new Set(),pend=[0,0];let slideW=0,duckT=0,sprint=false,draai=0,slid=false,foe=null,onFoe=null,fric=1,snapA=0,autoT=0,lookT=0,cookT=0,cookN=0,lont=1.5,tapT=0,cancel=false,rc=[0,0],sprN=0,sprT=0;
 const DIR={ArrowUp:[1,0],KeyW:[1,0],ArrowDown:[-1,0],KeyS:[-1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
 const buzz=n=>{if(touch&&!calm.matches)try{navigator.vibrate?.(n)}catch{}};
 const grab=()=>{const p=G.p[me];if(!p)return;cG++;if(!room||hosting)take(p)},rel=()=>{const p=G.p[me];if(p){cR++;reload(p)}},
@@ -504,7 +504,7 @@ const grab=()=>{const p=G.p[me];if(!p)return;cG++;if(!room||hosting)take(p)},rel
   // Granaat: tik om te gooien, houd vast om de lont alvast te laten branden. Loslaten is gooien, na 1,2 seconde gaat hij vanzelf.
   cook=()=>{const p=G.p[me];if(playing&&p?.hp>0&&p.ng>0&&!(p.nc>0)&&G.ph===1&&!waitT()&&!cookT){cookT=performance.now();cookN=0;noise(.05,3200,.14,'bandpass')}},
   lobIt=()=>{if(!cookT)return;const p=G.p[me],l=1.5-Math.max(0,performance.now()-cookT-150)/1000;cookT=0;if(playing&&p&&lob(p,me,hosting,l)){lont=clamp(l,.15,1.5);cN++;nadeT=performance.now()+700;buzz(12)}},stabIt=()=>{const p=G.p[me];if(playing&&p&&stab(p,me,hosting)){cV++;buzz(18)}},
-  tryHop=()=>{const p=G.p[me];if(!playing||!p||!jump(p))return false;cJ++;hopB=0;noise(.12,900,.05);return true},hop=()=>{if(!tryHop())hopB=performance.now()+140},aimOn=on=>{if(on&&!scope){snapA=.2;aimT=performance.now()}scope=on};
+  tryHop=()=>{const p=G.p[me];if(!playing||!p||!jump(p))return false;cJ++;hopB=0;noise(.12,900,.05);return true},hop=()=>{if(!tryHop())hopB=performance.now()+(touch?260:140)},aimOn=on=>{if(on&&!scope){snapA=.2;aimT=performance.now()}scope=on};
 // Houdt bij in welk vak elk wapen zit, zodat de vakken niet van plek wisselen.
 function track(){const p=G.p[me];if(!p)return;const o=slot^1;if(p.w===foot[slot]&&p.o===foot[o])return;if(p.o>=0&&p.o===foot[slot]&&(p.w===foot[o]||foot[o]<0))slot=o;foot[slot]=p.w;foot[slot^1]=p.o}
 addEventListener('keydown',e=>{if(!playing)return;if(DIR[e.code]||e.code==='Space')e.preventDefault();if(e.repeat)return;if(e.code==='KeyE')grab();else if(e.code==='KeyR')rel();else if(e.code==='KeyQ')sw();else if(e.code==='KeyG')cook();else if(e.code==='KeyC'&&G.p[me]?.sl>0){cancel=true}else if(e.code==='KeyV')stabIt();else if(e.code==='Digit1'||e.code==='Digit2'){if(slot!==(e.code==='Digit1'?0:1))sw()}else keys.add(e.code)});
@@ -531,10 +531,12 @@ cv.addEventListener('pointerdown',e=>{if(!playing)return;if(rp&&rp.t-rp.c.fr[0].
 addEventListener('mousemove',e=>{if(playing&&(locked()||e.buttons&&e.target===cv))turn(e.movementX,e.movementY,mouse.z?(G.p[me]?.w===3?.0007:.0014):.0024)});
 addEventListener('mousedown',e=>{if(locked()){if(e.button===2)mouse.z=true;if(e.button===0)mouse.d=true}});
 addEventListener('mouseup',e=>{if(e.button===2)mouse.z=false;if(e.button===0)mouse.d=false});
-cv.addEventListener('pointermove',e=>{if(L?.id===e.pointerId){L.x=px(e);L.y=py(e);const l=hyp(L.x-L.ox,L.y-L.oy);if(l>78){L.ox=L.x-(L.x-L.ox)/l*78;L.oy=L.y-(L.y-L.oy)/l*78}}if(A?.id===e.pointerId)swipe(A,e)});
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(L?.id===e.pointerId){autoRun=t==='pointerup'&&L.oy-L.y>70&&Math.abs(L.x-L.ox)<34;L=null}if(A?.id===e.pointerId)A=null});
+cv.addEventListener('pointermove',e=>{if(L?.id===e.pointerId){L.x=px(e);L.y=py(e);const l=hyp(L.x-L.ox,L.y-L.oy);if(l>58){L.ox=L.x-(L.x-L.ox)/l*58;L.oy=L.y-(L.y-L.oy)/l*58}}if(A?.id===e.pointerId)swipe(A,e)});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(L?.id===e.pointerId){L=null}if(A?.id===e.pointerId)A=null});
 // Elke actieknop: werkt direct bij aanraken, en je kunt vanaf de knop doorslepen om te kijken.
-const DO={fire:0,fire2:0,jump:hop,nade:cook,knife:stabIt,rel,duck:()=>{if(G.p[me]?.sl>0){duck=false;cancel=true}else if(G.p[me]?.air)duck=true;else duck=!duck},zoom:()=>aimOn(!scope)};
+const DO={fire:0,fire2:0,jump:hop,nade:cook,knife:stabIt,rel,duck:()=>{const p=G.p[me],loopt=L&&hyp(L.x-L.ox,L.y-L.oy)>20;if(!p)return;
+  // Loop je, dan betekent deze knop altijd sliden. Kan het nog net niet, dan wacht hij tot het wel kan. Sta je stil, dan is het bukken.
+  if(p.sl>0){if(p.sl<.5)slideW=performance.now()+900}else if(p.air&&!(p.dc>0)&&(loopt||!touch))duck=true;else if(loopt){duck=false;slideW=performance.now()+900}else duck=!duck},zoom:()=>aimOn(!scope)};
 for(const id in DO){const el=$(id);let s=null;
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}s=press(e);el.classList.add('dn');if(DO[id]){DO[id]();buzz(8)}else btns.add(e.pointerId)});
   el.addEventListener('pointermove',e=>{if(s?.id===e.pointerId)swipe(s,e)});
@@ -567,12 +569,21 @@ function aim(p){
 function readInput(dt){
   if(Math.abs(pend[0])+Math.abs(pend[1])>.0015)lookT=performance.now();const share=1-Math.exp(-75*dt);for(const i of[0,1]){const v=pend[i]*share;pend[i]-=v;if(i){tilt=clamp(tilt+v,-.7,1.1);if(v>0)rc[1]=Math.max(0,rc[1]-v)}else{yaw=(yaw+v)%TAU;if(v*rc[0]<0)rc[0]=Math.abs(v)>Math.abs(rc[0])?0:rc[0]+v}}
   let f=0,r=0;for(const k of keys)if(DIR[k]){f+=DIR[k][0];r+=DIR[k][1]}
-  if(L){f=-(L.y-L.oy)/46;r=(L.x-L.ox)/46;if(hyp(f,r)<.16)f=r=0}else if(autoRun)f=1;
+  if(L){f=-(L.y-L.oy)/32;r=(L.x-L.ox)/32;if(hyp(f,r)<.2)f=r=0;else if(f>0&&Math.abs(r)<f*.2)r=0/* bijna recht vooruit is recht vooruit */}else if(autoRun)f=1;
   const l=hyp(f,r);if(l>1){f/=l;r/=l}const now=performance.now();if(keys.has('Space')){duck=false;hop()}else if(hopB>now){duck=false;tryHop()}
   const p=G.p[me];inX=inY=0;fire=false;if(!playing||!p)return;if(p.hp<=0){scope=autoRun=false;onFoe=null}
-  inX=Math.cos(yaw)*f-Math.sin(yaw)*r;inY=Math.sin(yaw)*f+Math.cos(yaw)*r;assist(dt);
+  // Meedraaien: wie met een duim opzij stuurt, draait vanzelf de bocht om. Niet tijdens kijken, schieten, richten of met een vijand in beeld.
+  {const vrij=touch&&set.cm&&L&&!A&&!btns.size&&!scope&&!foe&&p.hp>0&&f>-.35&&performance.now()-Math.max(lookT,tapT)>300;draai=mix(draai,vrij&&Math.abs(r)>.2?r*1.35:0,1-Math.exp(-(vrij?6:20)*dt));if(vrij)yaw=(yaw+draai*dt)%TAU}
+  inX=Math.cos(yaw)*f-Math.sin(yaw)*r;inY=Math.sin(yaw)*f+Math.cos(yaw)*r;
+  // Hoekhulp: loop je net tegen de rand van een doorgang, dan schuif je er langs. Bij kisten niet, daar wil je op springen.
+  if(touch&&(inX||inY)&&!p.air){const l=hyp(inX,inY),a=inX/l,b=inY/l,h=p.h+84,dicht=(u,v,z)=>solid(p.x+a*u-b*v,p.y+b*u+a*v,z,h);if(dicht(34,0,18))for(const o of[16,-16,30,-30,42,-42])if(!dicht(0,o,18)&&!dicht(34,o,20)&&!dicht(62,o,20)){const k=Math.sign(o)*.8;inX=(a*.6-b*k)*l;inY=(b*.6+a*k)*l;break}}
+  assist(dt);
   if(p.hp>0)aim(p);autoT=onFoe&&touch&&set.af?autoT+dt:0;fire=mouse.d||btns.size>0||keys.has('KeyF')||autoT>.09;if(fire){autoRun=false;tapT=performance.now()+260}else if(p.rd>0&&performance.now()<tapT)fire=true;/* korte tik uit een sprint telt ook */if(p.hp<=0)cookT=0;if(cookT){const c=performance.now()-cookT,n=Math.floor(c/300);if(n>cookN){cookN=n;beep(700+n*160,.05,'square',700+n*160,.07)}if(c>1350)lobIt()}recoil(dt);p.ix=inX;p.iy=inY;p.f=fire?1:0;p.z=mouse.z||scope?1:0;
-  if(duck&&slid&&!(p.sl>0))duck=false;slid=p.sl>0;if(!slid)cancel=false;p.cr=(keys.has('KeyC')||duck||slid||p.dv>0)&&!cancel?1:0;p.sp=!p.cr&&!fire&&!mouse.z&&!scope&&f>.4&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||autoRun||L&&hyp(L.x-L.ox,L.y-L.oy)>62)?1:0;
+  // Gevraagde slide starten zodra het kan. En wie gebukt echt gaat lopen, staat vanzelf op.
+  if(slideW&&(p.sl>0&&!slid||performance.now()>slideW||p.hp<=0))slideW=0;const sneL=hyp(p.vx,p.vy);if(slideW&&!p.air&&!(p.sl>0)&&!(p.sc>0)&&sneL>180)duck=true;
+  duckT=duck&&!slideW&&!(p.sl>0)&&!p.air&&L&&hyp(L.x-L.ox,L.y-L.oy)>40?duckT+dt:0;if(duckT>.3){duck=false;duckT=0}
+  {const u=L?hyp(L.x-L.ox,L.y-L.oy):0;sprint=u>(sprint?24:34)&&f>.15}
+  if(duck&&slid&&!(p.sl>0))duck=false;slid=p.sl>0;if(!slid)cancel=false;p.cr=(keys.has('KeyC')||duck||slid||p.dv>0)&&!cancel?1:0;p.sp=!p.cr&&!fire&&!mouse.z&&!scope&&(sprint||f>.4&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||autoRun))?1:0;
 }
 
 /* ---------- geluid ---------- */
@@ -1352,7 +1363,7 @@ $('start').onclick=e=>{e.target.blur();if(hosting&&G.ph===0)restart()};
 const openSet=o=>{$('sets').hidden=!o;if(o){document.exitPointerLock?.();keys.clear();mouse.d=false}};$('gear').onclick=e=>{e.target.blur();openSet(true)};$('gear2').onclick=()=>openSet(true);$('done').onclick=()=>openSet(false);
 $('sm').value=set.m;$('sv').value=set.v;$('sq').value=set.q;$('sb').value=set.b;$('sf').checked=!!set.f;$('szu').checked=!!set.zu;$('szu').onchange=e=>{set.zu=e.target.checked;store('storm-set',set)};$('sf').onchange=e=>{set.f=e.target.checked;store('storm-set',set)};
 $('sm').oninput=e=>{set.m=+e.target.value;store('storm-set',set)};$('sv').oninput=e=>{set.v=+e.target.value;store('storm-set',set)};$('sb').onchange=e=>{set.b=+e.target.value;store('storm-set',set)};
-for(const[id,k]of[['sa','a'],['st','af'],['smu','mu']]){$(id).checked=!!set[k];$(id).onchange=e=>{set[k]=e.target.checked;store('storm-set',set)}}
+for(const[id,k]of[['sa','a'],['st','af'],['smu','mu'],['scm','cm']]){$(id).checked=!!set[k];$(id).onchange=e=>{set[k]=e.target.checked;store('storm-set',set)}}
 big();$('sz').value=set.z;$('sz').oninput=e=>{set.z=+e.target.value;big();store('storm-set',set)};
 $('sq').onchange=e=>{set.q=e.target.value;store('storm-set',set);$('qn').hidden=false};
 // Volledig scherm en liggend, waar het toestel dat toelaat (iPhone kent dit niet).

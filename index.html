@@ -121,7 +121,7 @@ summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:
 #pads button{position:absolute;width:calc(var(--s)*var(--k));height:calc(var(--s)*var(--k));right:calc(var(--x)*var(--k) + var(--R));bottom:calc(var(--y)*var(--k) + var(--B));min-height:0;border-radius:50%;padding:0;background:var(--glass);color:#fff;border:2px solid #ffffff8c;transition:transform .07s,background .07s}
 #pads .ic{width:56%;height:56%}#pads .dn{transform:scale(.9);background:#ffffff59}#pads .on{background:var(--sun);color:#10242d;border-color:#fff}
 #fire{--s:84px;--x:80px;--y:58px}#pads #fire,#pads #fire2{background:#e2412fb8;border-color:#fff}#pads #fire.dn,#pads #fire2.dn{background:#ff6a4f}
-#jump{--s:60px;--x:12px;--y:74px}#duck{--s:52px;--x:22px;--y:14px}#zoom{--s:60px;--x:26px;--y:148px}#rel{--s:50px;--x:176px;--y:26px}
+#jump{--s:66px;--x:9px;--y:78px}#duck{--s:62px;--x:11px;--y:10px}#zoom{--s:60px;--x:26px;--y:148px}#rel{--s:50px;--x:176px;--y:26px}
 /* granaat ver van de schietknop; rond de schietknop telt een misser ook als schieten */#nade{--s:50px;--x:31px;--y:222px}#fire::after{content:"";position:absolute;inset:-24px;border-radius:50%}#pads button:not(#fire){z-index:1}#knife{--s:58px;--x:176px;--y:88px}#pads #knife{background:#ffce3de0;color:#10242d;border-color:#fff}#pads #nade b{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--sun);color:#10242d;font:400 14px/20px "Lilita One",sans-serif}#pads .no{opacity:.4}
 #pads #fire2{--s:56px;right:auto;left:calc(18px + var(--L));bottom:calc(max(162px,min(196px,var(--H) - 136px - var(--T) - 56px*var(--k))) + var(--B))}
 #end{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#0b2a3a8c;pointer-events:auto;overflow:auto}
@@ -182,7 +182,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <p class="lb">Wapen waarmee je begint in teamspellen</p><div id="sa2" class="arms" role="group" aria-label="Wapen"></div>
   <button id="dd" class="main">Klaar</button></div></div>
 <div id="help" class="sheet" hidden><div role="dialog" aria-label="Hoe werkt het?"><h2>Hoe werkt het?</h2><div class="small txt">
-  <p><b>Telefoon.</b> Sleep links om te lopen en ver omhoog om te sprinten (laat daar los en je blijft rennen). Sleep rechts om te kijken, ook vanaf een knop. Druk op springen en loop door om op een kist te klimmen. Tik tijdens het sprinten op de slideknop; nog een tik breekt de slide af. De mesknop verschijnt als een tegenstander vlakbij is.</p>
+  <p><b>Telefoon.</b> Sleep links om te lopen; duw je verder, dan ren je vanzelf. Stuur opzij en de camera draait mee de bocht om. Sleep rechts om te kijken, ook vanaf een knop. De slideknop glijdt als je loopt, en bukt als je stilstaat. Spring en loop door om op een kist te klimmen. De mesknop verschijnt als een tegenstander vlakbij is.</p>
   <p><b>Trucs.</b> Druk in de lucht op bukken: je duikt. Houd de granaatknop vast: hoe langer, hoe sneller hij na het gooien ontploft. Schiet je lang door, sleep dan iets naar beneden. Met een pistool ren je het snelst. Oefen alles op de oefenbaan.</p>
   <p><b>Verover de vlag.</b> Jouw team is blauw. Ren naar de rode vlag, raak hem aan en breng hem naar jullie basis. Valt jullie eigen vlag, raak hem dan aan om hem te redden. Drie vlaggen wint.</p>
   <p><b>Teamgevecht.</b> 5 tegen 5 in korte rondes. Schakel het andere team uit. Ga je dood, dan kijk je mee met je team tot de volgende ronde. Het eerste team met 4 rondes wint. Blijf je 4 seconden ongedeerd, dan herstelt je leven.</p>
@@ -192,6 +192,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <label>Gevoeligheid van kijken<input id="sm" type="range" min=".3" max="2.5" step=".1"></label>
   <label>Geluid<input id="sv" type="range" min="0" max="1" step=".05"></label>
   <label class="chk"><input id="smu" type="checkbox">Muziek in het menu</label>
+  <label class="chk"><input id="scm" type="checkbox">Camera draait mee met lopen</label>
   <label class="chk"><input id="sa" type="checkbox">Richthulp op telefoon</label>
   <label class="chk"><input id="st" type="checkbox">Automatisch schieten op telefoon</label>
   <label>Grootte van de knoppen<input id="sz" type="range" min=".8" max="1.3" step=".05"></label>

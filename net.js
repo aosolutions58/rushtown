@@ -124,7 +124,7 @@ window.stormNet = (() => {
     if (closing) return;
     if ((cb || info) && !list) {
       client ??= supabase.createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-      sentI = 'null'; const ch = list = client.channel('rushtown-kamers-16', { config: { presence: { key } } });
+      sentI = 'null'; const ch = list = client.channel('rushtown-kamers-17', { config: { presence: { key } } });
       ch.on('presence', { event: 'sync' }, () => list === ch && emit()).subscribe(st => {
         if (list !== ch) return;
         if (st === 'SUBSCRIBED') { ready = true; sentI = 'null'; tell(); emit() } else { ready = false; if (st !== 'CLOSED') cb?.(null) }
