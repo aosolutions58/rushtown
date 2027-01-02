@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <title>Rushtown</title>
-<meta name="claude:search" content="Rushtown is a realtime multiplayer shooter in Dutch with capture the flag, a five versus five team mode (capture two squares, respawn, grenades, knife) and a battle royale mode: a 3D third-person shooter with cartoon characters in a sunny walled desert town by the sea. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
+<meta name="claude:search" content="Rushtown is a realtime multiplayer shooter in Dutch with capture the flag, a five versus five team mode (capture two squares, respawn, grenades, knife) and a battle royale mode: a 3D third-person shooter with cartoon characters in a colourful seaside town. Players search the streets for weapons, slide, climb crates, hide in bushes and stay ahead of a closing storm until one is left. Friends share a room code, up to eight per room, and bots fill the match to ten. Mouse and keyboard or touch. Also known as a last man standing shooter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Gratis 3D shooter in je browser. Verover de vlag, teamgevecht of laatste over: stuur je vrienden een link en speel samen.">
@@ -122,8 +122,8 @@ summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:
 #pads .ic{width:56%;height:56%}#pads .dn{transform:scale(.9);background:#ffffff59}#pads .on{background:var(--sun);color:#10242d;border-color:#fff}
 #fire{--s:84px;--x:80px;--y:58px}#pads #fire,#pads #fire2{background:#e2412fb8;border-color:#fff}#pads #fire.dn,#pads #fire2.dn{background:#ff6a4f}
 #jump{--s:60px;--x:12px;--y:74px}#duck{--s:52px;--x:22px;--y:14px}#zoom{--s:60px;--x:26px;--y:148px}#rel{--s:50px;--x:176px;--y:26px}
-#nade{--s:52px;--x:100px;--y:152px}#knife{--s:58px;--x:176px;--y:88px}#pads #knife{background:#ffce3de0;color:#10242d;border-color:#fff}#pads #nade b{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--sun);color:#10242d;font:400 14px/20px "Lilita One",sans-serif}#pads .no{opacity:.4}
-#pads #fire2{--s:56px;right:auto;left:calc(18px + var(--L));bottom:calc(196px + var(--B))}
+/* granaat ver van de schietknop; rond de schietknop telt een misser ook als schieten */#nade{--s:50px;--x:31px;--y:222px}#fire::after{content:"";position:absolute;inset:-24px;border-radius:50%}#pads button:not(#fire){z-index:1}#knife{--s:58px;--x:176px;--y:88px}#pads #knife{background:#ffce3de0;color:#10242d;border-color:#fff}#pads #nade b{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--sun);color:#10242d;font:400 14px/20px "Lilita One",sans-serif}#pads .no{opacity:.4}
+#pads #fire2{--s:56px;right:auto;left:calc(18px + var(--L));bottom:calc(max(162px,min(196px,var(--H) - 136px - var(--T) - 56px*var(--k))) + var(--B))}
 #end{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#0b2a3a8c;pointer-events:auto;overflow:auto}
 #end>div{background:var(--sand);color:var(--ink);border-radius:22px;padding:18px 24px;width:min(460px,100%);box-shadow:0 8px 0 var(--deep);animation:pop .45s cubic-bezier(.2,1.6,.4,1);display:grid;gap:10px}
 #end .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}#end h2{font-size:34px;color:var(--deep)}#end.gold h2{color:#c47a00}#score{font:400 28px/1 "Lilita One",sans-serif;white-space:nowrap}#score b{font-weight:400;color:#1f6fd0}#score b+b{color:#c8321f}
@@ -198,6 +198,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
   <label>Sterkte van de bots<select id="sb"><option value="0">Makkelijk</option><option value="1">Normaal</option><option value="2">Moeilijk</option><option value="3">Expert</option></select></label>
   <label>Beeldkwaliteit<select id="sq"><option value="auto">Automatisch</option><option value="hoog">Hoog</option><option value="laag">Laag, voor tragere toestellen</option></select></label>
   <label class="chk"><input id="sf" type="checkbox">Toon beelden per seconde</label>
+  <label class="chk"><input id="szu" type="checkbox">Spaarstand: koeler toestel, 30 beelden per seconde</label>
   <p id="qn" class="small" hidden>De beeldkwaliteit verandert als je de pagina opnieuw laadt.</p>
   <button id="done" class="main">Klaar</button></div></div>
 <script src="lib/three.min.js"></script>

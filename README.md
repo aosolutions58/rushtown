@@ -37,7 +37,7 @@ Onder **Online** zie je alle open kamers. Zet "Iedereen mag meedoen" uit voor ee
 
 ## De kaarten
 
-- **Stad**: de grootste kaart, met drie routes. **Long** is lang en open met aan elke kant een hoge plek (sniper), **Midden** heeft kisten en hoekjes (ratelaar) en **Short** loopt door smalle, overdekte gangen (shotgun). Tussen de routes zitten doorgangen.
+- **Stad**: een kleurrijk kuststadje, de grootste kaart, met drie routes. De **boulevard** langs zee is lang en open met aan elke kant een hoge plek (sniper), de **markt** in het midden heeft kraampjes, kisten en fonteinen (ratelaar) en de **bazaar** loopt door smalle, overdekte gangen (shotgun). Tussen de routes zitten doorgangen.
 - **Haven**: een kade met containers, een open loods in het midden en een schip met twee dekken. Via een kist spring je op een losse container.
 
 Met de kaartknop in het menu kies je Stad, Haven of Wisselt (om en om). Wie de kamer maakt, kiest de kaart. De plattegronden staan als tekst bovenaan `game.js` (`STAD` en `HAVEN`): elk teken is een vak, dus je past een kaart aan door tekens te veranderen. Buit en storm liggen elk potje anders.
