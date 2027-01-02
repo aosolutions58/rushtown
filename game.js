@@ -349,15 +349,15 @@ function step(dt,host){
     if(run)p.rd=GUN[p.w].q;else p.rd=Math.max(0,(p.rd||0)-dt);p.dc=Math.max(0,(p.dc||0)-dt);p.dv=Math.max(0,(p.dv||0)-dt);
     // Nooit rechtop onder een lage balk. Bukknop tijdens een slide breekt hem af, zodat je meteen weer kunt rennen.
     if(M.low&&!p.cr&&p.h<20&&M.at(p.x,p.y).b.some(b=>b[5]===62&&Math.abs(p.x-b[0])<b[2]+R&&Math.abs(p.y-b[1])<b[3]+R))p.cr=1;
-    if(p.sl>.05&&!p.cr&&!bot){const l=hyp(p.vx,p.vy);p.sl=0;p.sc=.35;if(l>430){p.vx*=430/l;p.vy*=430/l}}
+    if(p.sl>.05&&!p.cr&&!bot){const l=hyp(p.vx,p.vy);p.sl=0;p.sc=.35;if(l>375){p.vx*=375/l;p.vy*=375/l}}
     if(p.dv>0)p.cr=1;
     // Sliden: bukken tijdens het sprinten. Springen uit een slide houdt de vaart vast.
     p.sc=Math.max(0,(p.sc||0)-dt);p.sq=p.cr&&!p.c0?.4:Math.max(0,(p.sq||0)-dt);p.c0=p.cr;const l0=hyp(p.vx,p.vy);
     // Duiken: bukken in de lucht. Je vliegt laag in de richting waarin je loopt en komt glijdend neer.
-    if(p.sq>0&&p.cr&&p.air&&mv&&!(p.dc>0)&&!(p.mt>0)&&p.h-floor(p)>8){const l=hyp(p.ix,p.iy);p.dv=.6;p.dc=1.7;p.sq=0;p.vx=p.ix/l*520;p.vy=p.iy/l*520;p.vh=Math.max(70,p.vh*.35+70);if(id===me){noise(.22,1400,.2);buzz(16)}}
+    if(p.sq>0&&p.cr&&p.air&&mv&&!(p.dc>0)&&!(p.mt>0)&&p.h-floor(p)>8){const l=hyp(p.ix,p.iy);p.dv=.6;p.dc=1.7;p.sq=0;p.vx=p.ix/l*465;p.vy=p.iy/l*465;p.vh=Math.max(70,p.vh*.35+70);if(id===me){noise(.22,1400,.2);buzz(16)}}
     if(p.dv>0&&!p.air){p.dv=0;p.sl=.32;p.sc=Math.max(p.sc,.7);if(id===me)noise(.3,700,.14)}
-    if(p.sq>0&&p.cr&&!p.air&&l0>(bot?245:170)&&!(p.sc>0)){p.sl=.85;p.sc=1.15;p.sq=0;p.vx*=580/l0;p.vy*=580/l0;if(id===me){noise(.55,1500,.16);noise(.3,700,.12);buzz(14)}}
-    const v=(p.cr?150:p.f?218:run?(hasFlag(id)?295:345)*(p.tu>0?1.13:1):245*(p.tu>0?1.13:1))*GUN[p.w].g,k=1-Math.exp(-(p.sl>0?1.1:p.air?l0>v?.9:6:isBot(id)||l0>v*1.1?13:20)*dt);p.vx+=(p.ix*v-p.vx)*k;p.vy+=(p.iy*v-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt;push(p);
+    if(p.sq>0&&p.cr&&!p.air&&l0>(bot?245:170)&&!(p.sc>0)){p.sl=.85;p.sc=1.15;p.sq=0;p.vx*=510/l0;p.vy*=510/l0;if(id===me){noise(.55,1500,.16);noise(.3,700,.12);buzz(14)}}
+    const v=(p.cr?140:p.f?205:run?(hasFlag(id)?265:300)*(p.tu>0?1.13:1):225*(p.tu>0?1.13:1))*GUN[p.w].g,k=1-Math.exp(-(p.sl>0?1.1:p.air?l0>v?.9:6:isBot(id)||l0>v*1.1?13:20)*dt);p.vx+=(p.ix*v-p.vx)*k;p.vy+=(p.iy*v-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt;push(p);
     p.vh-=1050*dt;p.h+=p.vh*dt;for(const b of M.at(p.x,p.y).b)if(b[5]>TALL&&p.h<b[5]&&p.h+TALL>b[5]-3&&Math.abs(p.x-b[0])<b[2]+R&&Math.abs(p.y-b[1])<b[3]+R){p.h=b[5]-TALL-3;p.vh=Math.min(0,p.vh)}
     const fl=floor(p);if(p.h<=fl||!p.air&&p.vh<=0&&p.h-fl<18){p.h=fl;p.vh=0;p.air=0;p.mn=0;p.jp=0}else p.air=1;p.mt=Math.max(0,(p.mt||0)-dt);
     // Klimmen: in de lucht tegen een rand aan trek je jezelf omhoog, maar alleen als je zelf gesprongen hebt.
@@ -479,7 +479,7 @@ async function enter(c,pub=false){
   if(busy)return;busy=true;openR=pub;watching(false);$('msg').textContent='Verbinden…';
   try{
     await Promise.race([lobbyP,new Promise(r=>setTimeout(r,12000))]);if(!lobby)throw 0;
-    const r=await lobby.join('storm17-'+c.toLowerCase());
+    const r=await lobby.join('storm18-'+c.toLowerCase());
     G=fresh(0);again=false;seen={};bad={};lastSt=null;lastHost='';sent='';ready=false;first=true;hosting=false;shots=[];shotN=0;joinedAt=Date.now();joinT=performance.now();
     await r.presence({n:myName(),c:color,ht:set.ht,lw:set.lw,lv:level()[0],ix:0,iy:0,a:0,b:0,f:0,g:cG,r:cR,u:cJ,q:cQ,e:cN,v:cV,y:cT,ag:0,sp:0,cr:0,vis:!document.hidden,rdy:false,j:joinedAt,st:null});
     room=r;code=c;try{location.hash='kamer-'+c.toLowerCase()}catch{}
@@ -573,7 +573,7 @@ function readInput(dt){
   const l=hyp(f,r);if(l>1){f/=l;r/=l}const now=performance.now();if(keys.has('Space')){duck=false;hop()}else if(hopB>now){duck=false;tryHop()}
   const p=G.p[me];inX=inY=0;fire=false;if(!playing||!p)return;if(p.hp<=0){scope=autoRun=false;onFoe=null}
   // Meedraaien: wie met een duim opzij stuurt, draait vanzelf de bocht om. Niet tijdens kijken, schieten, richten of met een vijand in beeld.
-  {const vrij=touch&&set.cm&&L&&!A&&!btns.size&&!scope&&!foe&&p.hp>0&&f>-.35&&performance.now()-Math.max(lookT,tapT)>300;draai=mix(draai,vrij&&Math.abs(r)>.2?r*1.35:0,1-Math.exp(-(vrij?6:20)*dt));if(vrij)yaw=(yaw+draai*dt)%TAU}
+  {const vrij=touch&&set.cm&&L&&!A&&!btns.size&&!scope&&!foe&&p.hp>0&&f>-.35&&performance.now()-Math.max(lookT,tapT)>300;draai=mix(draai,vrij&&Math.abs(r)>.2?r*2.3:0,1-Math.exp(-(vrij?9:20)*dt));if(vrij)yaw=(yaw+draai*dt)%TAU}
   inX=Math.cos(yaw)*f-Math.sin(yaw)*r;inY=Math.sin(yaw)*f+Math.cos(yaw)*r;
   // Hoekhulp: loop je net tegen de rand van een doorgang, dan schuif je er langs. Bij kisten niet, daar wil je op springen.
   if(touch&&(inX||inY)&&!p.air){const l=hyp(inX,inY),a=inX/l,b=inY/l,h=p.h+84,dicht=(u,v,z)=>solid(p.x+a*u-b*v,p.y+b*u+a*v,z,h);if(dicht(34,0,18))for(const o of[16,-16,30,-30,42,-42])if(!dicht(0,o,18)&&!dicht(34,o,20)&&!dicht(62,o,20)){const k=Math.sign(o)*.8;inX=(a*.6-b*k)*l;inY=(b*.6+a*k)*l;break}}
@@ -997,7 +997,7 @@ function moveDoll(o,p,id,t,dt,sp,turn){
   const ax=(p.vx-(o.vx??p.vx))/h,ay=(p.vy-(o.vy??p.vy))/h;o.vx=p.vx;o.vy=p.vy;
   const fw=spring(o,'lf',clamp((ax*cr+ay*sr)/5200,-1,1)*.3,170,15,dt),sd=spring(o,'ls',clamp((-ax*sr+ay*cr)/5200,-1,1)*.3,170,15,dt);
   const tw=spring(o,'tw',clamp(turn/h*.035,-.32,.32),210,17,dt);
-  const gnd=soft(o,'gr',airN?0:1,airN?16:22,dt),C0=soft(o,'cr',p.cr?1:0,14,dt),Z=soft(o,'sl',p.sl>0?1:0,16,dt),fast=soft(o,'fs',sp>262&&!p.sl?1:0,9,dt);
+  const gnd=soft(o,'gr',airN?0:1,airN?16:22,dt),C0=soft(o,'cr',p.cr?1:0,14,dt),Z=soft(o,'sl',p.sl>0?1:0,16,dt),fast=soft(o,'fs',sp>240&&!p.sl?1:0,9,dt);
   // landing: inzakken en terugveren
   const y=p.rh??p.h,vy=((o.py??y)-y)/h;o.py=y;if(airN)o.dv=mix(o.dv||0,vy,.35);else if(o.was){o._ld=(o._ld||0)+clamp((o.dv||0)/60,0,9);o.dv=0}o.was=airN;const ld=clamp(spring(o,'ld',0,190,17,dt),-.12,.9),C=Math.min(1,C0+Math.max(0,ld)*.75);
   // heupen draaien naar de looprichting, bij achteruit lopen omgekeerd
@@ -1178,7 +1178,7 @@ function draw(t,dt){
   cam.d=d<cam.d?d:mix(cam.d,d,1-Math.exp(-7*dt));d=cam.d;
   camera.position.set(hx-cx*ct*d,hh+st*d+fly*d*.9,hy-cy*ct*d);if(fly>.002)camera.lookAt(hx+cx*ct*90,hh-st*90,hy+cy*ct*90);else camera.lookAt(camera.position.x+cx*ct,camera.position.y-st,camera.position.z+cy*ct);if(lob)lob.view();else if(pod)podView(t);else if(rp?.cut){const q=rp.cut,g=pop[q.id]?.g.position,k=1-Math.exp(-7*dt);if(g&&hyp(g.x-q.vx,g.z-q.vy)<300){q.vx=mix(q.vx,g.x,k);q.vy=mix(q.vy,g.z,k);q.vh=mix(q.vh,g.y+44,k)}camera.position.set(q.x,q.h,q.y);camera.lookAt(q.vx,q.vh,q.vy)}sky.position.copy(camera.position);cam.r=mix(cam.r||0,mine?(f.sl>0?.015:0):0,1-Math.exp(-9*dt));if(Math.abs(cam.r)>.001&&!calm.matches)camera.rotateZ(cam.r);if(shake>.01&&!calm.matches){const k=shake*shake*.03;camera.rotateZ(Math.sin(t*71)*k*.6);camera.rotateX(Math.sin(t*83)*k*.35)}
   lawnU.ctr.value.set(camera.position.x+cx*lawnU.D.value*.28,camera.position.z+cy*lawnU.D.value*.28);lawnU.pl.value.set(cam.x,cam.y);
-  const fov=zoom?G.p[me].w===3?22:lob?lob.fov:48:lob?lob.fov:pod?(W<H?74:46):(W<H?74:66)+(ind?8:0)+(f?.sl>0?6:spd>300?4:0)-punch*2.6;if(Math.abs(camera.fov-fov)>.05){camera.fov=mix(camera.fov,fov,1-Math.exp(-(zoom?16:9)*dt));camera.updateProjectionMatrix()}
+  const fov=zoom?G.p[me].w===3?22:lob?lob.fov:48:lob?lob.fov:pod?(W<H?74:46):(W<H?74:66)+(ind?8:0)+(f?.sl>0?6:spd>260?4:0)-punch*2.6;if(Math.abs(camera.fov-fov)>.05){camera.fov=mix(camera.fov,fov,1-Math.exp(-(zoom?16:9)*dt));camera.updateProjectionMatrix()}
   // Schaduw schuift per hele schaduwpixel mee, anders gaan de randen trillen bij het lopen.
   {const q=HIGH?1500/2048:840/1024,fx=HIGH?0:cx*170,fy=HIGH?0:cy*170,p=V1.set(cam.x+fx,0,cam.y+fy),a=p.dot(SR),b=p.dot(SU);p.addScaledVector(SR,Math.round(a/q)*q-a).addScaledVector(SU,Math.round(b/q)*q-b);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,1100);if(!HIGH&&(schaduwOm^=1))sun.shadow.needsUpdate=true;/* telefoon: schaduw om het andere beeld */
     lawn.visible=HIGH||!playing||Math.abs(camera.position.x)>TC*40-430||Math.abs(camera.position.z)>TR*40-430}
@@ -1195,7 +1195,7 @@ function draw(t,dt){
     moveDoll(o,p,id,t,dt,sp,wrap(o.r-r0));const fl=floor(p),air=p.h>fl+5,run=Math.min(1,sp/230),ki=o.k0;
     o.mz.visible=!!ki&&!calm.matches;if(o.mz.visible){const z=[8,9,14,15][p.w]*rnd(.8,1.2);o.mz.scale.set(z*rnd(.9,1.4),z,z);o.mz.rotation.x=rnd(0,6);if(lamp&&(id===me||lamp.intensity<1)){lamp.intensity=4;lamp.position.set(p.x+Math.cos(p.a)*46,p.h+58,p.y+Math.sin(p.a)*46)}}
     o.sh.position.set(p.x,fl+2.5,p.y);if(--o.n<0){o.n=12;const al=id!==me&&G.m&&G.p[me]?.tm===p.tm;if(o.al!==al){o.al=al;o.tag.material.depthTest=!al;o.tag.material.color.set(al?'#6db8ff':G.m?'#ff9384':'#ffffff')}const sz=pod?1:Math.min(1,Math.max(.34,hyp(p.x-camera.position.x,p.y-camera.position.z)/420));o.tag.scale.set(92*sz,34.5*sz,1);o.tag.position.y=98+14*sz;rim(o,playing&&id!==me&&G.ph<2&&foes(me,id)&&(inBush(p)<0||p.seen>0));o.tag.visible=pod?podL.includes(id):al||id!==me&&!!f&&hyp(p.x-f.x,p.y-f.y)<800&&(p.seen>0||inBush(p)<0)&&(f===p||sight(f,p))}
-    if(id===me){o.g.visible=(lob||cam.d>58)&&!(zoom&&p.w===3);if(!air&&run>.5){const st=Math.floor(o.ph/Math.PI);if(st!==o.st){o.st=st;if(spd>285)puff(p.x-p.vx*.03,p.y-p.vy*.03,2,'#dcc698',p.h+3,.9);stepS(spd>280?.11:.06,0)}}else if(!lob&&!air&&spd>250&&!p.cr){const q=hyp(p.x-cam.x,p.y-cam.y);if(q<520){const st=Math.floor(o.ph/Math.PI);if(st!==o.st){o.st=st;stepS((foes(me,id)?.2:.06)*(1-q/520),panOf(p.x,p.y))}}}}}
+    if(id===me){o.g.visible=(lob||cam.d>58)&&!(zoom&&p.w===3);if(!air&&run>.5){const st=Math.floor(o.ph/Math.PI);if(st!==o.st){o.st=st;if(spd>250)puff(p.x-p.vx*.03,p.y-p.vy*.03,2,'#dcc698',p.h+3,.9);stepS(spd>250?.11:.06,0)}}else if(!lob&&!air&&spd>240&&!p.cr){const q=hyp(p.x-cam.x,p.y-cam.y);if(q<520){const st=Math.floor(o.ph/Math.PI);if(st!==o.st){o.st=st;stepS((foes(me,id)?.2:.06)*(1-q/520),panOf(p.x,p.y))}}}}}
   if(lamp)lamp.intensity*=Math.exp(-26*dt);
   arc();nadeMs.forEach((m,i)=>{const n=N[i];m.visible=!!n;if(n){m.scale.setScalar(1);m.position.set(n.x,n.h+2,n.y);m.rotation.set(n.l*11,0,n.l*8);const e=n.l<.6&&Math.sin(n.l*60)>0;m.children[0].material=e?hitM:mat('#3f5a35')}});
   blastT=Math.max(0,blastT-dt);blastO.visible=blastT>0&&!calm.matches;if(blastT>0){const k=1-blastT/.28;blastO.scale.setScalar(30+110*Math.sqrt(k));blastM.opacity=.8*(1-k)}
